@@ -154,3 +154,19 @@ html.pw-mode, html.pw-mode body {
   .pw-pane, .pw-pane::before, .pw-toast { transition: none; }
 }
 .pw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+
+/* end of each path: back up to the prism for the next colour */
+.pw-next { position: relative; z-index: 1; text-align: center; padding: 0 24px 14vh; margin-top: -18vh; }
+.pw-root .pw-nextbtn {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; color: var(--ink);
+  padding: 18px 30px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--nc) 60%, transparent);
+  background: linear-gradient(140deg, rgba(255,255,255,.10), rgba(255,255,255,.03) 60%);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--nc) 35%, transparent), inset 0 1px 0 rgba(255,255,255,.18);
+  transition: transform .3s, box-shadow .3s;
+}
+.pw-root .pw-nextbtn:hover { transform: translateY(-3px); box-shadow: 0 0 40px color-mix(in srgb, var(--nc) 55%, transparent), inset 0 1px 0 rgba(255,255,255,.2); }
+.pw-nextup { font: 700 clamp(20px, 3vw, 26px)/1.2 'Space Grotesk', sans-serif; }
+.pw-nextname { font-size: 14px; color: var(--dim); }
+.pw-nextname b { color: var(--nc); text-shadow: 0 0 12px var(--nc); }
+.pw-next .pw-sub { margin: 14px auto 0; font-size: 14px; }

@@ -11,7 +11,7 @@ interface Props {
 }
 
 const COLORS = RAYS.map((r) => ({ name: r.name, color: r.color }));
-const START = 1; // the prism starts pointed at Work
+const START = 0; // the prism starts pointed at About
 
 function PaneCard({ pane, color }: { pane: Pane; color: string }) {
   return (
@@ -232,7 +232,27 @@ export default function PrismWorld({ onLegacy }: Props) {
   const relayoutTimer = useRef(0);
 
   const ray = RAYS[sel];
+  const next = RAYS[(sel + 1) % 7];
   const turn = useCallback((d: number) => setSel((s) => (s + d + 7) % 7), []);
+
+  // scroll back up to the prism, then turn it, so you see it swing to the next colour
+  const backToPrism = () => {
+    const target = prismSection.current;
+    if (!target) return turn(1);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      removeEventListener('scrollend', go);
+      turn(1);
+      prismButton.current?.focus({ preventScroll: true });
+    };
+    if (reduce) return go();
+    addEventListener('scrollend', go, { once: true });
+    window.setTimeout(go, 1400);
+  };
 
   useEffect(() => {
     document.documentElement.classList.add('pw-mode');
@@ -375,13 +395,17 @@ export default function PrismWorld({ onLegacy }: Props) {
           ))}
         </section>
 
+        <div className="pw-next">
+          <button type="button" className="pw-nextbtn" style={{ ['--nc' as string]: next.color }} onClick={backToPrism}>
+            <span className="pw-nextup">↑ Back to the prism</span>
+            <span className="pw-nextname">
+              Next path: <b>{next.name}</b>
+            </span>
+          </button>
+          <p className="pw-sub">The prism turns to the next colour once you're back at it, and the light runs down again.</p>
+        </div>
+
         <footer className="pw-foot">
-          <p>
-            Next: {RAYS[(sel + 1) % 7].name}.{' '}
-            <button type="button" onClick={() => { turn(1); prismSection.current?.scrollIntoView({ behavior: 'smooth' }); }}>
-              Turn the prism
-            </button>
-          </p>
           <p>
             © {new Date().getFullYear()} Shakthi Nandan · Built with React and three.js ·{' '}
             <button type="button" onClick={onLegacy}>
