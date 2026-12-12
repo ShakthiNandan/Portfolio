@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Box, Button, IconButton, Typography, useTheme, Fade, Tooltip } from '@mui/material';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import { Box, Button, IconButton, Typography, useTheme, Fade, Tooltip, CircularProgress } from '@mui/material';
 import { motion } from 'framer-motion';
 import {
   ThreeDRotation as ThreeDIcon,
@@ -8,17 +8,15 @@ import {
   Mouse as MouseIcon,
   TouchApp as TouchIcon,
 } from '@mui/icons-material';
-import ModelViewer from './ModelViewer';
+
+// three.js is only downloaded once a visitor asks to see a model
+const ModelViewer = lazy(() => import('./ModelViewer'));
 
 interface LazyModelViewerProps {
-  previewImageUrl: string;
   modelUrl: string;
-  title: string;
-  description?: string;
 }
 
 const LazyModelViewer: React.FC<LazyModelViewerProps> = ({
-  previewImageUrl,
   modelUrl,
 }) => {
   const [isModelLoaded, setIsModelLoaded] = useState(false);
@@ -96,21 +94,10 @@ const LazyModelViewer: React.FC<LazyModelViewerProps> = ({
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            background: `url(${previewImageUrl}) center/cover no-repeat`,
+            background: 'linear-gradient(45deg, rgba(25,118,210,0.15), rgba(156,39,176,0.15))',
             borderRadius: '8px',
           }}
         >
-          <Box
-            sx={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backgroundColor: 'rgba(0,0,0,0.4)',
-              borderRadius: '8px',
-            }}
-          />
           <Button
             variant="contained"
             startIcon={<ThreeDIcon />}
@@ -139,11 +126,13 @@ const LazyModelViewer: React.FC<LazyModelViewerProps> = ({
             position: 'relative',
           }}
         >
-          <ModelViewer
-            modelPath={modelUrl}
-            height="100%"
-            backgroundColor={theme.palette.mode === 'dark' ? '#1a1a1a' : '#f8f9fa'}
-          />
+          <Suspense fallback={<CircularProgress sx={{ display: 'block', mx: 'auto', mt: 8 }} />}>
+            <ModelViewer
+              modelPath={modelUrl}
+              height="100%"
+              backgroundColor={theme.palette.mode === 'dark' ? '#1a1a1a' : '#f8f9fa'}
+            />
+          </Suspense>
           <Box
             sx={{
               position: 'absolute',

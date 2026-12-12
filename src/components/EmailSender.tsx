@@ -13,6 +13,8 @@ import {
 } from '@mui/material';
 import { motion } from 'framer-motion';
 import { Send as SendIcon, Email as EmailIcon } from '@mui/icons-material';
+import SectionTitle from './SectionTitle';
+import { profile } from '../data/profile';
 
 const MotionPaper = motion(Paper);
 
@@ -69,7 +71,7 @@ const EmailSender: React.FC = () => {
     setIsSubmitting(true);
     try {
       // Create mailto link with pre-filled data
-      const mailtoLink = `mailto:shakthinandanp0712@gmail.com?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(
+      const mailtoLink = `mailto:${profile.email}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(
         `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
       )}`;
 
@@ -113,37 +115,12 @@ const EmailSender: React.FC = () => {
       }}
     >
       <Container maxWidth="md">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <Typography
-            variant="h3"
-            component="h2"
-            gutterBottom
-            sx={{
-              mb: { xs: 3, sm: 4 },
-              fontSize: { xs: '2rem', sm: '3rem' },
-              fontWeight: 700,
-              letterSpacing: 1,
-              textTransform: 'uppercase',
-              textAlign: { xs: 'center', sm: 'left' },
-              color: 'text.primary',
-              textShadow: (theme) =>
-                theme.palette.mode === 'dark'
-                  ? '0 0 20px rgba(255,255,255,0.3)'
-                  : '0 0 20px rgba(0,0,0,0.1)',
-            }}
-          >
-            Chat with Me
-          </Typography>
-        </motion.div>
+        <SectionTitle>Chat with Me</SectionTitle>
 
         <Box sx={{ mb: 4, textAlign: 'center' }}>
           <Button
             component="a"
-            href="mailto:shakthinandanp0712@gmail.com"
+            href={`mailto:${profile.email}`}
             startIcon={<EmailIcon sx={{ color: 'inherit' }} />}
             variant="outlined"
             size="large"

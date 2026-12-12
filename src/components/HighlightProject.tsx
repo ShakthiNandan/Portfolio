@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Box,
-  Container,
   Typography,
   Grid,
   Paper,
@@ -43,8 +42,7 @@ const HighlightProject: React.FC<HighlightProjectProps> = ({
   const theme = useTheme();
 
   return (
-    <Box component="section" sx={{ py: 6 }}>
-      <Container maxWidth="lg">
+    <Box>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -203,16 +201,12 @@ const HighlightProject: React.FC<HighlightProjectProps> = ({
                     component="img"
                     src={imageUrl}
                     alt={`${title} Preview`}
+                    loading="lazy"
                     sx={{
                       width: '100%',
                       height: '100%',
                       objectFit: 'cover',
                       minHeight: 300,
-                    }}
-                    onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                      const target = e.target as HTMLImageElement;
-                      target.onerror = null;
-                      target.src = 'https://via.placeholder.com/600x400?text=Project+Preview';
                     }}
                   />
                   <Box
@@ -234,7 +228,6 @@ const HighlightProject: React.FC<HighlightProjectProps> = ({
             </Grid>
           </Paper>
         </motion.div>
-      </Container>
     </Box>
   );
 };
