@@ -60,7 +60,7 @@ html.pw-mode, html.pw-mode body {
 .pw-root h1 { font: 700 clamp(48px, 8vw, 112px)/.98 var(--display); letter-spacing: -.045em; margin: 0 0 22px; }
 .pw-lead { color: var(--body); font-size: clamp(18px, 1.9vw, 24px); line-height: 1.45; letter-spacing: -.016em; margin: 0; max-width: 40ch; }
 .pw-hint { color: var(--dim); font-size: 14px; margin: 18px 0 0; }
-.pw-pwr { position: absolute; top: 118px; left: calc(var(--beam, 30vw) + 26px); min-width: 120px; }
+.pw-pwr { position: fixed; top: 14px; left: 14px; z-index: 6; min-width: 120px; }
 .pw-root .pw-pwr[aria-pressed='true'] { background: #ff375f; border-color: transparent; box-shadow: 0 0 24px #ff375f88; }
 .pw-cue { position: absolute; bottom: 28px; left: calc(var(--beam, 30vw) + 48px); color: var(--dim); font-size: 14px; }
 .pw-cue span { display: inline-block; animation: pw-bob 2s ease-in-out infinite; }
@@ -192,12 +192,14 @@ html.pw-mode, html.pw-mode body {
   .pw-pane p { font-size: 13px; }
   .pw-tags { display: none; }
   .pw-tune { left: 8px; right: 8px; width: auto; }
+  .pw-top { padding: 10px; gap: 6px; }
+  .pw-top .pw-btn, .pw-root .pw-pwr { min-height: 36px; padding: 7px 12px; font-size: 13px; }
+  .pw-root .pw-pwr { top: 10px; left: 10px; min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pw-cue span { animation: none; }
   .pw-pane, .pw-root .pw-btn, .pw-root .pw-nextbtn { transition: none; }
 }
-.pw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 
 /* end of each path: back up to the prism for the next colour */
 .pw-next { position: relative; z-index: 1; text-align: center; padding: 0 24px 14vh; margin-top: -18vh; }

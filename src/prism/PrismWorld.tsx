@@ -12,18 +12,10 @@ interface Props {
 
 const COLORS = RAYS.map((r) => ({ name: r.name, color: r.color }));
 const START = 0; // the prism starts pointed at About
-const SCENE_KEY = 'prismScene';
-
+// the site always opens in space; the lab is only behind its button, or ?lab for a direct link
 function initialScene(): SceneKind {
   if (typeof location === 'undefined') return 'space';
-  const q = new URLSearchParams(location.search);
-  if (q.has('lab')) return 'lab';
-  if (q.has('space')) return 'space';
-  try {
-    return localStorage.getItem(SCENE_KEY) === 'lab' ? 'lab' : 'space';
-  } catch {
-    return 'space';
-  }
+  return new URLSearchParams(location.search).has('lab') ? 'lab' : 'space';
 }
 
 function PaneCard({ pane, color }: { pane: Pane; color: string }) {
@@ -344,11 +336,6 @@ export default function PrismWorld({ onLegacy }: Props) {
 
   useEffect(() => {
     engine.current?.setScene(sceneKind);
-    try {
-      localStorage.setItem(SCENE_KEY, sceneKind);
-    } catch {
-      /* ignore */
-    }
   }, [sceneKind]);
 
   const changeSettings = (s: PrismSettings, relayout: boolean) => {
@@ -440,7 +427,6 @@ export default function PrismWorld({ onLegacy }: Props) {
           )}
         </section>
 
-        <p className="pw-sr" aria-live="polite">Now showing {ray.name}.</p>
         <section className="pw-world" ref={world} aria-label={ray.title}>
           <header className="pw-head">
             <p className="pw-eyebrow">{ray.name}</p>

@@ -217,7 +217,7 @@ void main(){
  if(td<0.){
   float g=p.y*.06+n(vec2(p.x*.004,p.y*.05))*6.+n(vec2(p.x*.02,p.y*.3))*.8;
   float plank=floor((p.y-far)/120.);
-  vec3 oak=mix(vec3(.64,.46,.3),vec3(.78,.59,.4),.5+.5*sin(g));
+  vec3 oak=mix(vec3(.74,.62,.48),vec3(.84,.74,.6),.5+.5*sin(g));
   oak*=.92+.12*h(vec2(plank,3.));
   oak*=1.-.25*(1.-smoothstep(0.,2.,abs(mod(p.y-far,120.)-60.)-58.));
   c=oak*(1.+.06*n(p*.7));
@@ -650,18 +650,21 @@ void main(){
 
   function placeFans() {
     const ps = docY(el.prismSection);
+    // the colours start bunched at the prism, so you can read them, and spread out as you scroll past it
+    const grow = Math.min(1, Math.max(0, (scrollY + H * 0.55 - exitY) / (fanL * 0.8)));
+    const len = fanL * (0.22 + 0.78 * (reduce ? 1 : grow));
     fans.forEach((m, k) => {
       const a = (k - selAnim) * fanSpread, ox = exits[k], sa = Math.sin(a), ca = Math.cos(a);
       m.position.copy(P(ox, exitY));
       m.rotation.z = Math.atan2(-ca, sa) - PI / 2;
-      m.scale.y = fanL;
+      m.scale.y = len;
       m.userData.near = Math.min(1, Math.abs(k - selAnim) * 1.5);
       const b = fanLabels[k];
       if (!b) return;
       const isSel = Math.abs(k - selAnim) < 0.5;
       let q = 1;
-      if (sa > 0) q = Math.min(1, (W - 70 - ox) / (sa * fanL));
-      if (sa < 0) q = Math.min(1, (70 - ox) / (sa * fanL));
+      if (sa > 0) q = Math.min(1, (W - 70 - ox) / (sa * len));
+      if (sa < 0) q = Math.min(1, (70 - ox) / (sa * len));
       q = Math.max(0.35, q);
       b.setAttribute('aria-pressed', String(k === sel));
       if (isSel) {
@@ -673,8 +676,8 @@ void main(){
       } else {
         b.classList.remove('sel');
         b.textContent = COLORS[k].name;
-        b.style.left = ox + sa * fanL * q + 'px';
-        b.style.top = exitY + ca * fanL * q - ps + 8 + 'px';
+        b.style.left = ox + sa * len * q + 'px';
+        b.style.top = exitY + ca * len * q - ps + 8 + 'px';
         b.style.transform = '';
       }
     });
@@ -703,7 +706,9 @@ void main(){
   function applyScene() {
     const lab = sceneKind === 'lab';
     back.material = lab ? labMat : starMat;
-    dustMat.color.set(lab ? '#fff4dc' : '#8f8ab8');
+    dustMat.color.set('#8f8ab8');
+    // no floating specks in the lab: against a wall they read as stars
+    dust.visible = !lab;
     if (lab) roomL = on ? 0.4 : 0.72;
     else applyLive();
   }
@@ -755,8 +760,8 @@ void main(){
     if (Math.abs(sel - selAnim) > 0.0005) {
       selAnim += (sel - selAnim) * (reduce ? 1 : Math.min(1, dt * 3.2));
       if (Math.abs(sel - selAnim) < 0.0005) selAnim = sel;
-      placeFans();
     }
+    placeFans();
     fans.forEach((m) => (m.material.uniforms.uA.value = m.userData.a0 * g * (m.userData.near ?? 1)));
     subs.forEach((m) => (m.material.uniforms.uA.value = m.userData.a0 * g * bf));
     down.forEach((m) => (m.material.uniforms.uA.value = m.userData.a0 * g * bf));
@@ -896,7 +901,7 @@ void main(){
       u.uScroll.value = sy;
       u.uW.value = W;
       u.uL.value = roomL;
-      const half = Math.min(W * 0.44, Math.max(R * 1.6, 520));
+      const half = Math.min(W * 0.34, Math.max(R * 1.25, 400));
       const front = exitY + fanL + (mob ? 70 : 90);
       u.uTable.value.set(Math.max(laneL * 0.5, cx - half), cy - R - (mob ? 40 : 70), front, Math.min(W - laneL * 0.5, cx + half));
       u.uFloor.value = front + 36 + Math.min(H * 0.5, mob ? 240 : 380);
