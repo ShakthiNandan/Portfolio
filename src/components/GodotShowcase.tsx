@@ -1,33 +1,12 @@
 // src/components/GodotShowcase.tsx
 import React, { useState, useEffect } from 'react';
-import { Box, Container, Typography, Paper, IconButton, Stack } from '@mui/material';
+import { Box, Typography, Paper, IconButton, Stack } from '@mui/material';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 import GodotPlayer from './GodotPlayer';
+import { games } from '../data/credentials';
 
-interface GodotGame {
-  id: string;
-  title: string;
-  description: string;
-  htmlPath: string;
-  thumbnail?: string;
-}
-
-const godotGames: GodotGame[] = [
-  {
-    id: '1',
-    title: 'Akka Birthday',
-    description: 'A special birthday celebration game created with Godot, featuring interactive elements and celebratory gameplay.',
-    htmlPath: '/data/HTML/game-wrapper.html',
-    thumbnail: '/images/akka-birthday-thumb.jpg',
-  },
-  {
-    id: '2',
-    title: 'Pizza Game',
-    description: 'An exciting pizza-themed game where players can create and serve delicious virtual pizzas.',
-    htmlPath: '/data/HTML/pizza-wrapper.html',
-  }
-];
+const godotGames = games.map((g) => ({ title: g.title, description: g.note, htmlPath: g.path }));
 
 const GodotShowcase: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -75,31 +54,9 @@ const GodotShowcase: React.FC = () => {
   };
 
   return (
-    <Box component="section" sx={{ py: 4 }}>
-      <Container maxWidth="lg">
-        <Typography
-          variant="h3"
-          component="h2"
-          gutterBottom
-          sx={{
-            mb: 4,
-            background: (theme) => 
-              theme.palette.mode === 'dark'
-                ? 'linear-gradient(45deg, #fff 30%, #888 90%)'
-                : 'linear-gradient(45deg, #2196F3 30%, #21CBF3 90%)',
-            backgroundClip: 'text',
-            WebkitBackgroundClip: 'text',
-            color: 'transparent',
-            textShadow: (theme) => 
-              theme.palette.mode === 'dark'
-                ? '0 0 20px rgba(255,255,255,0.3)'
-                : '0 0 20px rgba(33,150,243,0.3)',
-          }}
-        >
-          Game Showcase
-        </Typography>
+    <Box>
         
-        <Box sx={{ position: 'relative', height: '600px', overflow: 'hidden' }}>
+        <Box onPointerDown={() => setUserInteracted(true)} sx={{ position: 'relative', height: '600px', overflow: 'hidden' }}>
           <AnimatePresence initial={false} custom={direction}>
             <motion.div
               key={currentIndex}
@@ -149,6 +106,7 @@ const GodotShowcase: React.FC = () => {
           </AnimatePresence>
 
           <IconButton
+            aria-label="previous"
             onClick={handlePrevious}
             sx={{
               position: 'absolute',
@@ -167,6 +125,7 @@ const GodotShowcase: React.FC = () => {
           </IconButton>
 
           <IconButton
+            aria-label="next"
             onClick={handleNext}
             sx={{
               position: 'absolute',
@@ -201,11 +160,11 @@ const GodotShowcase: React.FC = () => {
                   width: 8,
                   height: 8,
                   borderRadius: '50%',
-                  backgroundColor: index === currentIndex ? 'primary.main' : 'rgba(0, 0, 0, 0.3)',
+                  backgroundColor: index === currentIndex ? 'primary.main' : 'action.disabled',
                   cursor: 'pointer',
                   transition: 'background-color 0.3s',
                   '&:hover': {
-                    backgroundColor: index === currentIndex ? 'primary.main' : 'rgba(0, 0, 0, 0.5)',
+                    backgroundColor: index === currentIndex ? 'primary.main' : 'action.active',
                   },
                 }}
                 onClick={() => {
@@ -217,7 +176,6 @@ const GodotShowcase: React.FC = () => {
             ))}
           </Stack>
         </Box>
-      </Container>
     </Box>
   );
 };

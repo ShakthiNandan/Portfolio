@@ -1,69 +1,12 @@
 // src/components/BlenderShowcase.tsx
 import React, { useState, useEffect } from 'react';
-import { Box, Container, Typography, Paper, IconButton, Stack } from '@mui/material';
+import { Box, Typography, Paper, IconButton, Stack } from '@mui/material';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 import LazyModelViewer from './LazyModelViewer';
+import { models } from '../data/credentials';
 
-interface BlenderModel {
-  id: string;
-  title: string;
-  description: string;
-  modelPath: string;
-  thumbnail?: string;
-}
-
-const blenderModels: BlenderModel[] = [
-  {
-    id: '1',
-    title: 'Dragon Head',
-    description: 'A fearsome dragon head inspired by the boss from Magic Rampage. This detailed model captures the menacing essence of the game\'s antagonist.',
-    modelPath: '/data/models/Dragon.glb',
-    thumbnail: '/images/previews/dragon.jpg',
-  },
-  {
-    id: '2',
-    title: 'Assault Rifle',
-    description: 'A meticulously crafted assault rifle model showcasing intricate details and realistic proportions.',
-    modelPath: '/data/models/Assault.glb',
-    thumbnail: '/images/previews/assault.jpg',
-  },
-  {
-    id: '3',
-    title: 'Chess Board',
-    description: 'A classic chess board recreation in 3D, featuring detailed pieces and texturing.',
-    modelPath: '/data/models/Chess.glb',
-    thumbnail: '/images/previews/chess.jpg',
-  },
-  {
-    id: '4',
-    title: 'Clash of Clans Base',
-    description: 'A detailed recreation of a Clash of Clans base, showcasing the iconic game\'s architectural style.',
-    modelPath: '/data/models/coc.glb',
-    thumbnail: '/images/previews/coc.jpg',
-  },
-  {
-    id: '5',
-    title: 'Temple Exterior',
-    description: 'An architectural visualization of a temple exterior, demonstrating structural detail and cultural elements.',
-    modelPath: '/data/models/exterior.glb',
-    thumbnail: '/images/previews/temple.jpg',
-  },
-  {
-    id: '6',
-    title: 'School Building',
-    description: 'A 3D representation of my school building, capturing its architectural essence and memorable features.',
-    modelPath: '/data/models/Smbm render.glb',
-    thumbnail: '/images/previews/school.jpg',
-  },
-  {
-    id: '7',
-    title: 'Stealth Visor',
-    description: 'A recreation of the iconic helmet worn by a Shadow Fight 3 boss, featuring intricate details and menacing design.',
-    modelPath: '/data/models/Stealth Visor.glb',
-    thumbnail: '/images/previews/visor.jpg',
-  }
-];
+const blenderModels = models.map((m) => ({ title: m.title, description: m.note, modelPath: m.path }));
 
 const BlenderShowcase: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -111,31 +54,9 @@ const BlenderShowcase: React.FC = () => {
   };
 
   return (
-    <Box component="section" sx={{ py: 4 }}>
-      <Container maxWidth="lg">
-        <Typography
-          variant="h3"
-          component="h2"
-          gutterBottom
-          sx={{
-            mb: 4,
-            background: (theme) => 
-              theme.palette.mode === 'dark'
-                ? 'linear-gradient(45deg, #fff 30%, #888 90%)'
-                : 'linear-gradient(45deg, #2196F3 30%, #21CBF3 90%)',
-            backgroundClip: 'text',
-            WebkitBackgroundClip: 'text',
-            color: 'transparent',
-            textShadow: (theme) => 
-              theme.palette.mode === 'dark'
-                ? '0 0 20px rgba(255,255,255,0.3)'
-                : '0 0 20px rgba(33,150,243,0.3)',
-          }}
-        >
-          3D Models Showcase
-        </Typography>
+    <Box>
         
-        <Box sx={{ position: 'relative', height: '600px', overflow: 'hidden' }}>
+        <Box onPointerDown={() => setUserInteracted(true)} sx={{ position: 'relative', height: { xs: 560, sm: 600 }, overflow: 'hidden' }}>
           <AnimatePresence initial={false} custom={direction}>
             <motion.div
               key={currentIndex}
@@ -154,6 +75,7 @@ const BlenderShowcase: React.FC = () => {
                 elevation={3}
                 sx={{
                   p: 3,
+                  px: { xs: 3, md: 9 },
                   height: '100%',
                   backgroundColor: 'background.paper',
                   transition: 'all 0.3s ease-in-out',
@@ -199,10 +121,7 @@ const BlenderShowcase: React.FC = () => {
                   }}
                 >
                   <LazyModelViewer
-                    previewImageUrl={blenderModels[currentIndex].thumbnail || '/images/previews/default-model.jpg'}
                     modelUrl={blenderModels[currentIndex].modelPath}
-                    title={blenderModels[currentIndex].title}
-                    description={blenderModels[currentIndex].description}
                   />
                 </Box>
               </Paper>
@@ -210,6 +129,7 @@ const BlenderShowcase: React.FC = () => {
           </AnimatePresence>
 
           <IconButton
+            aria-label="previous"
             onClick={handlePrevious}
             sx={{
               position: 'absolute',
@@ -228,6 +148,7 @@ const BlenderShowcase: React.FC = () => {
           </IconButton>
 
           <IconButton
+            aria-label="next"
             onClick={handleNext}
             sx={{
               position: 'absolute',
@@ -262,11 +183,11 @@ const BlenderShowcase: React.FC = () => {
                   width: 8,
                   height: 8,
                   borderRadius: '50%',
-                  backgroundColor: index === currentIndex ? 'primary.main' : 'rgba(0, 0, 0, 0.3)',
+                  backgroundColor: index === currentIndex ? 'primary.main' : 'action.disabled',
                   cursor: 'pointer',
                   transition: 'background-color 0.3s',
                   '&:hover': {
-                    backgroundColor: index === currentIndex ? 'primary.main' : 'rgba(0, 0, 0, 0.5)',
+                    backgroundColor: index === currentIndex ? 'primary.main' : 'action.active',
                   },
                 }}
                 onClick={() => {
@@ -278,7 +199,6 @@ const BlenderShowcase: React.FC = () => {
             ))}
           </Stack>
         </Box>
-      </Container>
     </Box>
   );
 };

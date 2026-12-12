@@ -29,15 +29,18 @@ interface NavbarProps {
 const menuItems: NavItem[] = [
   { text: 'Home', sectionId: 'home' },
   { text: 'About', sectionId: 'about-me' },
+  { text: 'Experience', sectionId: 'experience' },
   { text: 'Skills', sectionId: 'skills' },
   { text: 'Projects', sectionId: 'projects' },
   { text: 'Patents', sectionId: 'patents' },
+  { text: '3D', sectionId: 'models' },
+  { text: 'Contact', sectionId: 'contact' },
 ];
 
 const Navbar: React.FC<NavbarProps> = ({ toggleTheme }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'), { noSsr: true });
   const isDarkMode = theme.palette.mode === 'dark';
 
   const handleDrawerToggle = () => {
@@ -83,7 +86,7 @@ const Navbar: React.FC<NavbarProps> = ({ toggleTheme }) => {
         </motion.div>
       ))}
       <ListItem>
-          <IconButton onClick={toggleTheme} color="inherit">
+          <IconButton onClick={toggleTheme} color="inherit" aria-label="toggle colour mode">
             <AnimatePresence mode="wait">
               <motion.div
                 key={isDarkMode ? 'dark' : 'light'}
@@ -218,8 +221,9 @@ const Navbar: React.FC<NavbarProps> = ({ toggleTheme }) => {
                 ))}
 
                 <Tooltip title={`Switch to ${isDarkMode ? 'Light' : 'Dark'} Mode`}>
-                  <IconButton 
-                    onClick={toggleTheme} 
+                  <IconButton
+                    aria-label="toggle colour mode"
+                    onClick={toggleTheme}
                     color="primary"
                     sx={{
                       transition: 'transform 0.3s ease',
@@ -255,7 +259,7 @@ const Navbar: React.FC<NavbarProps> = ({ toggleTheme }) => {
           keepMounted: true,
         }}
         sx={{
-          display: { xs: 'block', sm: 'none' },
+          display: { xs: 'block', md: 'none' },
           '& .MuiDrawer-paper': { 
             boxSizing: 'border-box', 
             width: 240,

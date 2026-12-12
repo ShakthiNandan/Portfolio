@@ -58,7 +58,7 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
     });
     rendererRef.current = renderer;
     renderer.setSize(containerRef.current.clientWidth, containerRef.current.clientHeight);
-    renderer.setPixelRatio(isMobile ? Math.min(window.devicePixelRatio, 2) : window.devicePixelRatio);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     containerRef.current.appendChild(renderer.domElement);
 
     // Controls setup with mobile optimization
@@ -151,7 +151,7 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
         renderer.setSize(width, height);
-        renderer.setPixelRatio(isMobile ? Math.min(window.devicePixelRatio, 2) : window.devicePixelRatio);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       }, 250); // Debounce resize events
     };
 
@@ -163,21 +163,21 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(frameIdRef.current);
 
-      if (rendererRef.current) {
-        rendererRef.current.dispose();
-        rendererRef.current.domElement.remove();
-      }
-
-      if (modelRef.current) {
-        modelRef.current.traverse((child) => {
-          if (child instanceof THREE.Mesh) {
-            child.geometry.dispose();
-            if (child.material instanceof THREE.Material) {
-              child.material.dispose();
-            }
+      controls.dispose();
+      modelRef.current?.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          child.geometry.dispose();
+          for (const material of [child.material].flat()) {
+            Object.values(material).forEach((value) => value instanceof THREE.Texture && value.dispose());
+            material.dispose();
           }
-        });
-      }
+        }
+      });
+      modelRef.current = null;
+
+      rendererRef.current?.dispose();
+      rendererRef.current?.forceContextLoss();
+      rendererRef.current?.domElement.remove();
     };
   }, [modelPath, backgroundColor, isMobile]);
 

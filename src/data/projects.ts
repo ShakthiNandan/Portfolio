@@ -1,151 +1,129 @@
 export interface Project {
-  id: string;
   title: string;
-  description: string;
-  technologies: string[];
-  status: 'Completed' | 'In Progress' | 'Planned';
-  category: string;
-  year: number;
-  link?: string;
-  demoPath?: string;
-  type?: '3D_MODEL' | 'GODOT_GAME';
+  summary: string;
+  tech: string[];
+  group: 'Recent' | 'Featured' | 'Earlier';
+  repo?: string;
+  live?: string;
+  image?: string;
 }
+
+const gh = (name: string, owner = 'ShakthiNandan') => `https://github.com/${owner}/${name}`;
 
 export const projects: Project[] = [
   {
-    id: "1",
-    title: "USIM Clinical System",
-    description: "A medical records management system utilizing QR-based access for secure patient data retrieval. Streamlines healthcare data management while maintaining strict security protocols.",
-    technologies: ["Python", "Flask", "SQLAlchemy", "QR Code", "JWT"],
-    category: "Healthcare",
-    status: "Completed",
-    year: 2023,
-    link: "https://github.com/yourusername/usim-clinical"
+    title: 'CallSpeaker',
+    summary: 'Android utility that turns on the speakerphone as soon as you answer a call.',
+    tech: ['Kotlin', 'Android'],
+    group: 'Recent',
+    repo: gh('CallSpeaker'),
   },
   {
-    id: "2",
-    title: "Typing Test App",
-    description: "An interactive Flask-based application for measuring typing speed and accuracy. Features real-time performance tracking and detailed analytics.",
-    technologies: ["Flask", "Python", "JavaScript"],
-    category: "Web Development",
-    status: "Completed",
-    year: 2022
+    title: 'AppKiller',
+    summary: 'Android utility for closing apps, one of my SSSProductions apps.',
+    tech: ['Kotlin', 'Android'],
+    group: 'Recent',
+    repo: gh('AppKiller'),
   },
   {
-    id: "3",
-    title: "AR Home Decor Visualizer",
-    description: "An augmented reality platform enabling vendors to upload products and customers to visualize furniture and decor in their space in real-time.",
-    technologies: ["AR.js", "Three.js", "React", "Node.js"],
-    category: "AR/VR",
-    status: "Completed",
-    year: 2023
+    title: 'AI Agent for Mobiles',
+    summary: 'Phone automation through Shizuku, driven by Groq, Gemini or a local Ollama model.',
+    tech: ['Python', 'Shizuku', 'LLMs'],
+    group: 'Recent',
+    repo: gh('AI-Agent-for-Mobiles'),
   },
   {
-    id: "4",
-    title: "Student Attendance Tracker",
-    description: "A Flutter-based mobile application integrated with Firebase for simplified attendance tracking in educational institutions.",
-    technologies: ["Flutter", "Firebase", "Dart"],
-    category: "Mobile",
-    status: "Completed",
-    year: 2023
+    title: 'ScrumAI',
+    summary: 'Dashboard for keeping track of teams, projects and production systems.',
+    tech: ['Go'],
+    group: 'Recent',
+    repo: gh('ScrumAI'),
   },
   {
-    id: "5",
-    title: "Java File Metadata Extractor",
-    description: "A Java-based tool for analyzing file metadata to identify potential malware, featuring advanced feature extraction and analysis capabilities.",
-    technologies: ["Java", "Security APIs"],
-    category: "Cybersecurity",
-    status: "Completed",
-    year: 2023
+    title: 'ONVIF Lab',
+    summary: 'Experiments with ONVIF cameras and their events, written in Elixir.',
+    tech: ['Elixir', 'ONVIF'],
+    group: 'Recent',
+    repo: gh('ONVIF-LAB'),
   },
   {
-    id: "6",
-    title: "Swifties Fan Page",
-    description: "An interactive multimedia fan page dedicated to Taylor Swift, showcasing various forms of media and content with modern web technologies.",
-    technologies: ["React", "TypeScript", "Material-UI"],
-    category: "Web Development",
-    status: "Completed",
-    year: 2023
+    title: 'Playwright Actions',
+    summary: 'A set of browser automation workflows built with Playwright.',
+    tech: ['Python', 'Playwright'],
+    group: 'Recent',
+    repo: gh('Playwright-Actions'),
   },
   {
-    id: "7",
-    title: "Developer Forum",
-    description: "A full-stack forum platform for developers to register, list projects, and collaborate. Built with modern web technologies and real-time features.",
-    technologies: ["React", "TypeScript", "Node.js", "Express", "PostgreSQL"],
-    category: "Web Development",
-    status: "Completed",
-    year: 2023
+    title: 'Icon Embeded Controls',
+    summary:
+      'Responsive website for an industrial equipment maker, with product search, contact forms and SEO work.',
+    tech: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
+    group: 'Featured',
+    live: 'https://www.iconembededcontrols.com',
+    image: '/images/icon_site_thumb.png',
   },
   {
-    id: "8",
-    title: "MEDME: Resuscitation Room Support",
-    description: "A clinical software solution for digitizing and managing patient vitals and health records. Currently being transitioned from Flask to TypeScript.",
-    technologies: ["TypeScript", "React", "Node.js", "MongoDB"],
-    category: "Healthcare",
-    status: "In Progress",
-    year: 2024
+    title: '360° VR College Tour',
+    summary:
+      'Web-based virtual reality tour of the college campus, built from 360° photography. Demoed at the IEEE Project Expo.',
+    tech: ['Three.js', 'Flask', 'HTML5'],
+    group: 'Featured',
+    repo: gh('360-VR-College'),
+    live: 'https://shakthi.pythonanywhere.com/',
+    image: '/images/VR.png',
   },
   {
-    id: "9",
-    title: "GPS Toll-Based Simulation",
-    description: "An Intel Unnati Ignite project implementing dynamic toll charge calculations using real-time GPS data, including vehicle registration and tracking.",
-    technologies: ["Python", "GPS APIs", "Data Analysis"],
-    category: "AI/ML",
-    status: "Completed",
-    year: 2023
+    title: 'USIM Clinical System',
+    summary: 'Electronic health records with QR-based access to patient data, built for Universiti Sains Islam Malaysia.',
+    tech: ['Flask', 'SQLite'],
+    group: 'Earlier',
+    repo: gh('Clinical-System-USIM'),
   },
   {
-    id: "10",
-    title: "On-Device Malware Detection",
-    description: "A Samsung Prism Android app using TensorFlow for real-time malware detection, combining Java-based feature extraction with Python classification.",
-    technologies: ["Java", "Android", "TensorFlow", "Python"],
-    category: "Cybersecurity",
-    status: "Completed",
-    year: 2023
+    title: 'MEDME',
+    summary: 'Resuscitation room software for recording patient vitals and health records.',
+    tech: ['TypeScript', 'Node.js', 'PostgreSQL'],
+    group: 'Earlier',
+    repo: gh('Medme-frontend'),
   },
   {
-    id: "11",
-    title: "Paddy Disease Classifier",
-    description: "Deep learning-based system capable of classifying 10 different paddy diseases, focusing on image preprocessing and neural network optimization.",
-    technologies: ["TensorFlow", "Python", "Deep Learning"],
-    category: "AI/ML",
-    status: "Completed",
-    year: 2024
+    title: 'Paddy Disease Classifier',
+    summary: 'Deep learning model that tells apart ten paddy diseases from leaf images.',
+    tech: ['Python', 'TensorFlow', 'CNN'],
+    group: 'Earlier',
+    repo: gh('CNN-Paddy-Disease-Classifier', 'B3-SOFTWARE'),
   },
   {
-    id: "12",
-    title: "Webcam Eye Tracker",
-    description: "An application in development that tracks eye movements using webcam input, aimed at improving accessibility and user interaction.",
-    technologies: ["Python", "OpenCV", "TensorFlow", "Mediapipe"],
-    category: "AI/ML",
-    status: "In Progress",
-    year: 2024
+    title: 'Plant Disease Identification',
+    summary: 'Image processing and machine learning model for spotting plant diseases.',
+    tech: ['Python', 'OpenCV'],
+    group: 'Earlier',
+    repo: gh('Plant-Disease-Identification'),
   },
   {
-    id: "13",
-    title: "Malicious APK/ZIP Detector",
-    description: "AI model development for detecting malicious APK and ZIP files through feature extraction, labeling, and Java-based classification.",
-    technologies: ["Java", "Python", "TensorFlow", "scikit-learn"],
-    category: "Cybersecurity",
-    status: "In Progress",
-    year: 2024
+    title: 'On-Device Malware Detection',
+    summary: 'Samsung Prism project: an Android app that runs a TensorFlow Lite model to flag malicious files.',
+    tech: ['Java', 'TensorFlow Lite', 'Android'],
+    group: 'Earlier',
   },
   {
-    id: "14",
-    title: "Stock Price Forecaster",
-    description: "Time series analysis project for stock price prediction using advanced neural network architectures like LSTMs, GRUs, and Transformers.",
-    technologies: ["Python", "TensorFlow", "Pandas", "NumPy"],
-    category: "AI/ML",
-    status: "In Progress",
-    year: 2024
+    title: 'Face Recognition Attendance',
+    summary: 'Attendance tracking with face recognition, running DeepStack in Docker behind Flask.',
+    tech: ['Flask', 'Docker', 'DeepStack'],
+    group: 'Earlier',
+    repo: gh('AttendanceMarker'),
   },
   {
-    id: "15",
-    title: "Seizure Prediction System",
-    description: "Healthcare AI application using Transformers to predict seizures based on EEG data analysis.",
-    technologies: ["Python", "PyTorch", "scikit-learn", "Pandas"],
-    category: "Healthcare",
-    status: "In Progress",
-    year: 2024
-  }
-]; 
+    title: 'AES-RSA Secure File Transfer',
+    summary: 'File transfer that encrypts with AES and exchanges keys with RSA.',
+    tech: ['Python', 'Cryptography'],
+    group: 'Earlier',
+    repo: gh('AES-RSA-SECURE-FILE-TRANSFER'),
+  },
+  {
+    title: 'Typing Test App',
+    summary: 'Flask app that measures typing speed and accuracy.',
+    tech: ['Flask', 'JavaScript'],
+    group: 'Earlier',
+  },
+];

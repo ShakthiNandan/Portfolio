@@ -128,23 +128,11 @@ const getTheme = (mode: 'light' | 'dark') => {
         styleOverrides: {
           root: {
             transition: 'transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out',
-            '&:hover': {
-              transform: 'translateY(-4px)',
-            },
             backgroundImage: `linear-gradient(to bottom right, ${
               mode === 'dark' ? 'rgba(25, 118, 210, 0.05)' : 'rgba(25, 118, 210, 0.02)'
             }, ${
               mode === 'dark' ? 'rgba(156, 39, 176, 0.05)' : 'rgba(156, 39, 176, 0.02)'
             })`,
-            '&::before': {
-              content: '""',
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: '1px',
-              background: 'linear-gradient(90deg, transparent, rgba(25, 118, 210, 0.2), transparent)',
-            },
           },
         },
       },
