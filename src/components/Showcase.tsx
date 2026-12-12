@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import ModelViewer from './ModelViewer';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { models, games } from '../data/credentials';
+
+// Three.js is split out and only fetched when the section comes near.
+const ModelViewer = lazy(() => import('./ModelViewer'));
 
 // The 3D viewer only starts once the section is near the screen, so the page stays light.
 const useNear = () => {
@@ -53,7 +55,13 @@ const Showcase = () => {
 
         <h3 className="stage-title">Blender models</h3>
         <div className="stage">
-          {near ? <ModelViewer path={models[model].path} /> : <div className="viewer" />}
+          {near ? (
+            <Suspense fallback={<div className="viewer"><div className="veil">Loading viewer…</div></div>}>
+              <ModelViewer path={models[model].path} />
+            </Suspense>
+          ) : (
+            <div className="viewer" />
+          )}
           <Picker items={models} active={model} onPick={setModel} idPrefix="model" />
         </div>
 

@@ -12,18 +12,11 @@ export const experience: Job[] = [
     title: 'Backend and Full-Stack Engineer',
     company: 'Intelitor',
     place: 'Coimbatore',
-    period: 'Now',
+    period: '01/2026 to now',
     current: true,
     points: [
       'Physical security as a service: edge gateway in Go, video management system in Elixir, Phoenix and Ash, and AI analytics at the edge',
     ],
-  },
-  {
-    title: 'Freelance Developer',
-    company: 'Independent',
-    place: 'Remote',
-    period: 'Ongoing',
-    points: ['Field service management app for a client, built with Flutter and Supabase'],
   },
   {
     title: 'Full Stack Developer',
@@ -57,7 +50,7 @@ export const experience: Job[] = [
     title: 'Java Developer',
     company: 'Samsung Prism',
     place: 'Coimbatore',
-    period: '05/2024',
+    period: '05/2024 to 04/2025',
     points: ['On-device malware detection pipeline with TensorFlow Lite and Java file parsing'],
   },
   {
