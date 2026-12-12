@@ -3,8 +3,8 @@ export const skills: { title: string; items: string[] }[] = [
   { title: 'Frontend and mobile', items: ['React', 'TypeScript', 'Next.js', 'Flutter', 'Kotlin', 'HTML and CSS'] },
   { title: 'Data', items: ['PostgreSQL', 'Supabase', 'MySQL', 'SQLite', 'MongoDB'] },
   { title: 'AI and ML', items: ['TensorFlow', 'OpenCV', 'LangChain', 'MCP servers', 'Ollama'] },
-  { title: 'Testing and ops', items: ['Playwright', 'Selenium', 'Jenkins', 'Docker', 'Vercel', 'Render'] },
-  { title: '3D and games', items: ['Blender', 'Godot', 'Unity', 'Three.js'] },
+  { title: 'Testing and ops', items: ['Playwright', 'pytest', 'Selenium', 'Jenkins', 'Docker', 'Vercel', 'Render'] },
+  { title: '3D, animation and games', items: ['Blender', '3D animation', 'Video animation', 'Logo design', 'Godot', 'Unity', 'Three.js'] },
 ];
 
 export const timeline: { year: string; title: string }[] = [
@@ -18,6 +18,8 @@ export const timeline: { year: string; title: string }[] = [
 ];
 
 export const certifications = [
+  { title: 'Claude Academy: Claude Code 101', issuer: 'Anthropic', date: '2026', url: '' },
+  { title: 'Build a Remote MCP Server from Zero to Deployed with OAuth', issuer: 'LinkedIn', date: '2025', url: '' },
   { title: 'Python (Basic)', issuer: 'HackerRank', date: '2024', url: 'https://www.hackerrank.com/certificates/iframe/f1ad679250f7' },
   { title: 'SQL (Basic)', issuer: 'HackerRank', date: '2024', url: 'https://www.hackerrank.com/certificates/iframe/6c3dc1092710' },
   {
@@ -61,7 +63,8 @@ export const awards = [
 
 export const positions = [
   { title: 'Event organiser, GPTathon', org: 'AI Awareness Month at CIT and Intellina2k25', period: '2024' },
-  { title: 'IEEE student member', org: 'CIT student chapter', period: 'From 2024' },
+  { title: 'IEEE student member', org: 'IEEE CIT student chapter', period: 'From 08/2024' },
+  { title: 'Member', org: 'Association of B.Tech AI and DS', period: '03/2024 to 10/2024' },
   { title: 'Chief editor', org: 'PIXELS, the department magazine', period: 'From 2022' },
 ];
 

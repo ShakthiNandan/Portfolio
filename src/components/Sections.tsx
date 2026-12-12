@@ -194,7 +194,7 @@ export const Credentials = () => (
           <ul className="list">
             {certifications.map((c) => (
               <li key={c.title}>
-                <span><a href={c.url} target="_blank" rel="noopener noreferrer">{c.title}</a><small>{c.issuer}</small></span>
+                <span>{c.url ? <a href={c.url} target="_blank" rel="noopener noreferrer">{c.title}</a> : c.title}<small>{c.issuer}</small></span>
                 <span>{c.date}</span>
               </li>
             ))}
