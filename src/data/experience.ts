@@ -19,6 +19,14 @@ export const experience: Job[] = [
     ],
   },
   {
+    title: '',
+    company: 'Tekmedia',
+    place: '',
+    period: '01/2026 to now',
+    current: true,
+    points: [],
+  },
+  {
     title: 'Full Stack Developer',
     company: 'Icon Embeded Controls',
     place: 'Coimbatore',

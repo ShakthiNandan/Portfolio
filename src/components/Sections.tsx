@@ -85,8 +85,11 @@ export const Experience = () => (
           <li className={`job${j.current ? ' current' : ''}`} key={j.company + j.period}>
             <span className="when">{j.period}</span>
             <div>
-              <h3>{j.title} <span className="at">· {j.company}, {j.place}</span></h3>
-              <ul>{j.points.map((p) => <li key={p}>{p}</li>)}</ul>
+              <h3>
+                {j.title || j.company}
+                {j.title && <span className="at"> · {j.company}{j.place && `, ${j.place}`}</span>}
+              </h3>
+              {j.points.length > 0 && <ul>{j.points.map((p) => <li key={p}>{p}</li>)}</ul>}
             </div>
           </li>
         ))}
