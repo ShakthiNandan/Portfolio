@@ -440,7 +440,7 @@ void main(){
     cam.updateProjectionMatrix();
     back.scale.set(W * 3, H * 3, 1);
     backTex.repeat.set((W * 3) / 512, (H * 3) / 512);
-    emitY = docY(el.hero) + 122;
+    emitY = docY(el.hero) + 122 + (W < 700 ? 46 : 56); // clear of the top bar
     laser.position.copy(P(beamX, emitY - 58, 20));
     prism.scale.setScalar(R);
     prism.position.copy(P(cx, cy, 0));
@@ -650,11 +650,41 @@ void main(){
 
   function placeFans() {
     const ps = docY(el.prismSection);
-    // the colours start bunched at the prism, so you can read them, and spread out as you scroll past it
-    const grow = Math.min(1, Math.max(0, (scrollY + H * 0.55 - exitY) / (fanL * 0.8)));
-    // never so short that neighbouring labels sit on top of each other
-    const minLen = Math.min(fanL, ((W < 700 ? 40 : 46) / Math.max(0.02, fanSpread)));
-    const len = Math.max(minLen, fanL * (0.22 + 0.78 * (reduce ? 1 : grow)));
+    const mob = W < 700;
+    // The colours start as a row of names right under the prism, so all seven can be read at once,
+    // and slide out to the ends of their rays as you scroll past it.
+    const grow = reduce ? 1 : Math.min(1, Math.max(0, (scrollY + H * 0.55 - exitY) / (fanL * 0.8)));
+    const t = grow * grow * (3 - 2 * grow);
+    const len = fanL * (0.22 + 0.78 * grow);
+    // read every label's size first, then write, so the page lays out once per frame
+    fanLabels.forEach((b, k) => {
+      const isSel = Math.abs(k - selAnim) < 0.5;
+      const txt = isSel ? COLORS[k].name + ' ↓' : COLORS[k].name;
+      if (b.textContent !== txt) b.textContent = txt;
+      b.classList.toggle('sel', isSel);
+    });
+    const ws = fanLabels.map((b) => b.offsetWidth), hs = fanLabels.map((b) => b.offsetHeight);
+    const gap = 8, maxW = Math.min(W - 32, 920), lh = Math.max(30, ...hs) + gap;
+    const rows: number[][] = [[]];
+    let rw = 0;
+    ws.forEach((w, k) => {
+      if (rows[rows.length - 1].length && rw + w > maxW) {
+        rows.push([]);
+        rw = 0;
+      }
+      rows[rows.length - 1].push(k);
+      rw += w + gap;
+    });
+    const home: [number, number][] = [];
+    const top0 = exitY + (mob ? 34 : 46);
+    rows.forEach((row, r) => {
+      const total = row.reduce((sum, k) => sum + ws[k], 0) + gap * (row.length - 1);
+      let x = Math.min(W - 16 - total, Math.max(16, cx - total / 2));
+      row.forEach((k) => {
+        home[k] = [x + ws[k] / 2, top0 + r * lh];
+        x += ws[k] + gap;
+      });
+    });
     fans.forEach((m, k) => {
       const a = (k - selAnim) * fanSpread, ox = exits[k], sa = Math.sin(a), ca = Math.cos(a);
       m.position.copy(P(ox, exitY));
@@ -664,26 +694,26 @@ void main(){
       const b = fanLabels[k];
       if (!b) return;
       const isSel = Math.abs(k - selAnim) < 0.5;
-      let q = 1;
-      if (sa > 0) q = Math.min(1, (W - 70 - ox) / (sa * len));
-      if (sa < 0) q = Math.min(1, (70 - ox) / (sa * len));
-      q = Math.max(0.35, q);
-      b.setAttribute('aria-pressed', String(k === sel));
+      let ex: number, ey: number;
       if (isSel) {
-        b.classList.add('sel');
-        b.textContent = COLORS[k].name + ' ↓';
-        b.style.left = ox - 14 + 'px';
-        b.style.top = exitY - ps + fanL * 0.55 + 'px';
-        b.style.transform = 'translate(-100%,0)';
+        ex = ox - 14 - ws[k] / 2;
+        ey = exitY + fanL * 0.55;
       } else {
-        b.classList.remove('sel');
-        b.textContent = COLORS[k].name;
-        b.style.left = ox + sa * len * q + 'px';
-        b.style.top = exitY + ca * len * q - ps + 8 + 'px';
-        b.style.transform = '';
+        let q = 1;
+        if (sa > 0) q = Math.min(1, (W - 16 - ws[k] / 2 - ox) / (sa * len));
+        if (sa < 0) q = Math.min(1, (16 + ws[k] / 2 - ox) / (sa * len));
+        q = Math.max(0.35, q);
+        ex = ox + sa * len * q;
+        ey = exitY + ca * len * q + 8;
       }
+      const [hx, hy] = home[k] ?? [ex, ey];
+      b.setAttribute('aria-pressed', String(k === sel));
+      b.style.left = hx + (ex - hx) * t + 'px';
+      b.style.top = hy + (ey - hy) * t - ps + 'px';
+      b.style.transform = '';
     });
   }
+
 
   function resetLight() {
     fill = 0;
@@ -768,7 +798,9 @@ void main(){
     subs.forEach((m) => (m.material.uniforms.uA.value = m.userData.a0 * g * bf));
     down.forEach((m) => (m.material.uniforms.uA.value = m.userData.a0 * g * bf));
     mirrors.forEach((o) => {
-      if ((o as THREE.Group).isGroup) o.children.forEach((c) => (((c as THREE.Mesh).material as THREE.Material).opacity = bf));
+      // an unlit mirror stays faint, so it doesn't read as a stray bar before the light reaches it
+      const lit = 0.3 + 0.7 * (o.userData?.v ?? 0);
+      if ((o as THREE.Group).isGroup) o.children.forEach((c) => (((c as THREE.Mesh).material as THREE.Material).opacity = bf * lit));
     });
     // category prisms grow to the size of the top prism as they come to the middle of the screen
     const X0 = W / 2;

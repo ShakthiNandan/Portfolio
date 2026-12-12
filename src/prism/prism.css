@@ -53,17 +53,20 @@ html.pw-mode, html.pw-mode body {
 .pw-root button:focus-visible, .pw-root a:focus-visible { outline: 2px solid #0a84ff; outline-offset: 3px; }
 
 .pw-top {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 5; padding: 12px 16px; display: flex; gap: 8px; align-items: center;
-  background: rgba(12, 12, 16, .55); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
-  border-bottom: 1px solid rgba(255, 255, 255, .07);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 5; padding: 12px 16px 26px; display: flex; gap: 8px; align-items: flex-start;
+  pointer-events: none; transition: background .3s;
 }
+.pw-top > * { pointer-events: auto; }
+/* once the page moves, a soft dark fade behind the buttons, so text passing under them fades out instead of being cut */
+.pw-top.pw-scrolled { background: linear-gradient(to bottom, rgba(6, 6, 9, .9) 0, rgba(6, 6, 9, .72) 55%, rgba(6, 6, 9, 0) 100%); }
+.pw-lab .pw-top.pw-scrolled { background: linear-gradient(to bottom, rgba(20, 20, 22, .82) 0, rgba(20, 20, 22, .6) 55%, rgba(20, 20, 22, 0) 100%); }
 
 /* opening screen */
 .pw-hero { position: relative; height: 100vh; min-height: 620px; }
 .pw-hero .pw-txt { position: absolute; top: 24vh; left: calc(var(--beam, 30vw) + 48px); right: var(--laneL, 24px); max-width: 860px; }
 .pw-root h1 { font: 700 clamp(48px, 8vw, 112px)/.98 var(--display); letter-spacing: -.045em; margin: 0 0 22px; }
 .pw-lead { color: var(--body); font-size: clamp(18px, 1.9vw, 24px); line-height: 1.45; letter-spacing: -.016em; margin: 0; max-width: 40ch; }
-.pw-hint { color: var(--body); font-size: 16px; margin: 20px 0 0; }
+.pw-hint { color: var(--body); font-size: 17px; margin: 20px 0 0; }
 .pw-root .pw-pwr { margin-right: auto; min-width: 120px; }
 .pw-root .pw-pwr[aria-pressed='true'] { background: #ff375f; border-color: transparent; box-shadow: 0 0 24px #ff375f88; }
 .pw-cue { position: absolute; bottom: 28px; left: calc(var(--beam, 30vw) + 48px); color: var(--body); font-size: 15px; }
@@ -82,11 +85,11 @@ html.pw-mode, html.pw-mode body {
 }
 .pw-root .pw-pbtn:focus-visible { outline: 2px dashed rgba(255, 255, 255, .6); outline-offset: 6px; }
 .pw-root .pw-lbl {
-  position: absolute; transform: translate(-50%, 0); font: 600 14px var(--text); white-space: nowrap; padding: 8px 14px;
+  position: absolute; transform: translate(-50%, 0); font: 600 15px var(--text); white-space: nowrap; padding: 9px 16px;
   border-radius: 999px; background: rgba(22, 22, 26, .78); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
   border: 1px solid rgba(255, 255, 255, .14); cursor: pointer; transition: opacity .4s, background .2s;
 }
-.pw-root .pw-lbl.sel { font-size: 15px; background: rgba(40, 40, 46, .75); border-color: currentColor; }
+.pw-root .pw-lbl.sel { font-size: 16px; background: rgba(40, 40, 46, .75); border-color: currentColor; }
 .pw-root .pw-lbl:focus-visible { outline: 1px dashed currentColor; }
 .pw-picker { position: absolute; bottom: 10vh; left: 24px; right: 24px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .pw-root .pw-picker .pw-btn[aria-pressed='true'] { border-color: currentColor; box-shadow: 0 0 14px currentColor; }
@@ -196,7 +199,8 @@ html.pw-mode, html.pw-mode body {
   .pw-pane p { font-size: 13px; }
   .pw-tags { display: none; }
   .pw-tune { left: 8px; right: 8px; width: auto; }
-  .pw-top { padding: 10px; gap: 6px; }
+  .pw-top { padding: 10px 10px 22px; gap: 6px; }
+  .pw-hint { font-size: 15px; }
   .pw-top .pw-btn, .pw-root .pw-pwr { min-height: 36px; padding: 7px 12px; font-size: 13px; }
   .pw-root .pw-pwr { min-width: 0; }
   .pw-root .pw-lbl { font-size: 13px; padding: 7px 12px; }
@@ -219,3 +223,5 @@ html.pw-mode, html.pw-mode body {
 .pw-nextup { font: 700 clamp(22px, 2.6vw, 32px)/1.15 var(--display); letter-spacing: -.03em; }
 .pw-nextname { font-size: 15px; color: var(--body); }
 .pw-nextname b { color: var(--nc); text-shadow: 0 0 12px var(--nc); }
+/* in the lab, text that sits straight on the wall is dark, so it reads against the plaster */
+.pw-lab .pw-cue { color: rgba(18, 18, 22, .78); }

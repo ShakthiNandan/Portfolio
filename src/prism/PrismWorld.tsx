@@ -338,6 +338,14 @@ export default function PrismWorld({ onLegacy }: Props) {
     engine.current?.setScene(sceneKind);
   }, [sceneKind]);
 
+  const topBar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onScroll = () => topBar.current?.classList.toggle('pw-scrolled', window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const changeSettings = (s: PrismSettings, relayout: boolean) => {
     setSettings(s);
     saveSettings(s);
@@ -350,7 +358,7 @@ export default function PrismWorld({ onLegacy }: Props) {
   return (
     <div className={`pw-root${sceneKind === 'lab' ? ' pw-lab' : ''}`} style={{ ['--c' as string]: ray.color }}>
       <canvas ref={canvas} className="pw-gl" aria-hidden="true" />
-      <div className="pw-top">
+      <div className="pw-top" ref={topBar}>
         {gl && (
           <button type="button" className="pw-btn pw-pwr" aria-pressed={on} onClick={() => setOn((v) => !v)}>
             {on ? 'Laser on' : 'Laser off'}
