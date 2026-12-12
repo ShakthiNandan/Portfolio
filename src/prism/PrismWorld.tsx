@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './prism.css';
 import { RAYS, type Action, type Item, type Pane } from './content';
-import { createPrismEngine, webglAvailable, type PrismEngine } from './engine';
+import { createPrismEngine, webglAvailable, type PrismEngine, type SceneKind } from './engine';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, TUNE_GROUPS, type PrismSettings } from './settings';
 
 const InlineModel = lazy(() => import('./InlineModel'));
@@ -12,6 +12,19 @@ interface Props {
 
 const COLORS = RAYS.map((r) => ({ name: r.name, color: r.color }));
 const START = 0; // the prism starts pointed at About
+const SCENE_KEY = 'prismScene';
+
+function initialScene(): SceneKind {
+  if (typeof location === 'undefined') return 'space';
+  const q = new URLSearchParams(location.search);
+  if (q.has('lab')) return 'lab';
+  if (q.has('space')) return 'space';
+  try {
+    return localStorage.getItem(SCENE_KEY) === 'lab' ? 'lab' : 'space';
+  } catch {
+    return 'space';
+  }
+}
 
 function PaneCard({ pane, color }: { pane: Pane; color: string }) {
   return (
@@ -245,6 +258,7 @@ export default function PrismWorld({ onLegacy }: Props) {
   const [gl] = useState(webglAvailable);
   const [settings, setSettings] = useState(() => loadSettings(tuneMode));
   const [tuneOpen, setTuneOpen] = useState(false);
+  const [sceneKind, setSceneKind] = useState<SceneKind>(initialScene);
 
   const canvas = useRef<HTMLCanvasElement>(null);
   const hero = useRef<HTMLElement>(null);
@@ -301,7 +315,7 @@ export default function PrismWorld({ onLegacy }: Props) {
           labels: labels.current!,
           world: world.current!,
         },
-        { colors: COLORS, selected: sel, settings, onPick: (k) => setSel(k) },
+        { colors: COLORS, selected: sel, settings, onPick: (k) => setSel(k), scene: sceneKind },
       );
     } catch (err) {
       console.error('Prism World could not start its 3D view', err);
@@ -328,6 +342,15 @@ export default function PrismWorld({ onLegacy }: Props) {
     engine.current?.setPower(on);
   }, [on]);
 
+  useEffect(() => {
+    engine.current?.setScene(sceneKind);
+    try {
+      localStorage.setItem(SCENE_KEY, sceneKind);
+    } catch {
+      /* ignore */
+    }
+  }, [sceneKind]);
+
   const changeSettings = (s: PrismSettings, relayout: boolean) => {
     setSettings(s);
     saveSettings(s);
@@ -338,12 +361,22 @@ export default function PrismWorld({ onLegacy }: Props) {
   };
 
   return (
-    <div className="pw-root" style={{ ['--c' as string]: ray.color }}>
+    <div className={`pw-root${sceneKind === 'lab' ? ' pw-lab' : ''}`} style={{ ['--c' as string]: ray.color }}>
       <canvas ref={canvas} className="pw-gl" aria-hidden="true" />
       <div className="pw-top">
         {tuneMode && (
           <button type="button" className="pw-btn" aria-expanded={tuneOpen} onClick={() => setTuneOpen((v) => !v)}>
             Tune
+          </button>
+        )}
+        {gl && (
+          <button
+            type="button"
+            className="pw-btn"
+            aria-pressed={sceneKind === 'lab'}
+            onClick={() => setSceneKind((k) => (k === 'lab' ? 'space' : 'lab'))}
+          >
+            {sceneKind === 'lab' ? 'Space view' : 'Lab view'}
           </button>
         )}
         <button type="button" className="pw-btn" onClick={onLegacy}>

@@ -23,13 +23,18 @@ export interface EngineOptions {
   settings: PrismSettings;
   /** a colour label under the prism was clicked */
   onPick: (index: number) => void;
+  /** space: dark starfield; lab: a dimly lit lab with the laser and prism on a table */
+  scene?: SceneKind;
 }
+
+export type SceneKind = 'space' | 'lab';
 
 export interface PrismEngine {
   setPower(on: boolean): void;
   /** call after the page has rendered the new colour's content */
   setSelected(index: number): void;
   applySettings(s: PrismSettings, relayout: boolean): void;
+  setScene(kind: SceneKind): void;
   dispose(): void;
 }
 
@@ -153,9 +158,94 @@ export function createPrismEngine(el: EngineElements, opts: EngineOptions): Pris
   }
   const backTex = new T.CanvasTexture(bc);
   backTex.wrapS = backTex.wrapT = T.RepeatWrapping;
-  const back = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: backTex }));
+  const back = new T.Mesh<THREE.PlaneGeometry, THREE.Material>(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: backTex }));
   back.position.z = -400;
   scene.add(back);
+  const starMat = back.material as THREE.MeshBasicMaterial;
+
+  // The lab: drawn in page coordinates straight from the screen, so walls, table and floor line up with the page exactly.
+  // White plaster walls with dark corners, a wooden table under the prism, steel legs, and a grey floor below.
+  const labMat = new T.ShaderMaterial({
+    uniforms: {
+      uDpr: { value: 1 },
+      uRes: { value: new T.Vector2(1, 1) },
+      uScroll: { value: 0 },
+      uW: { value: 1 },
+      uL: { value: 0.6 },
+      uTable: { value: new T.Vector4() }, // x0, far edge, front edge, x1
+      uFloor: { value: 0 },
+      uPrism: { value: new T.Vector3() }, // centre x, base y, size
+      uMount: { value: new T.Vector2() }, // laser x, top of the laser
+      uSpot: { value: new T.Vector3() }, // where the light falls on the table, and its strength
+      uSpotC: { value: new T.Color('#ffffff') },
+    },
+    depthWrite: false,
+    vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform float uDpr,uScroll,uW,uL,uFloor;uniform vec2 uRes,uMount;uniform vec4 uTable;uniform vec3 uPrism,uSpot,uSpotC;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float box(vec2 p,vec2 a,vec2 b,float r){vec2 c=(a+b)*.5,e=(b-a)*.5-r;vec2 q=abs(p-c)-e;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+void main(){
+ vec2 p=vec2(gl_FragCoord.x/uDpr,uScroll+(uRes.y-gl_FragCoord.y)/uDpr);
+ float x0=uTable.x,far=uTable.y,front=uTable.z,x1=uTable.w,face=front+36.;
+ float side=min(p.x,uW-p.x);
+ vec3 c;float ao=1.;
+ if(p.y<uFloor){
+  // plaster wall
+  c=vec3(.93,.925,.91)*(.985+.03*n(p*.08)+.012*n(p*.9));
+  ao*=mix(.42,1.,smoothstep(0.,uW*.17,side));        // the corners where the side walls meet
+  ao*=mix(.45,1.,smoothstep(0.,240.,p.y));            // where the wall meets the ceiling
+  ao*=mix(.62,1.,smoothstep(0.,70.,uFloor-p.y));      // just above the floor
+  if(p.y>uFloor-16.)c=vec3(.8,.79,.77);               // skirting board
+  // the table's shadow on the wall behind and below it
+  float tb=box(p,vec2(x0,far),vec2(x1,face),16.);
+  ao*=mix(.5,1.,smoothstep(0.,46.,tb));
+  if(p.y>face){float sh=smoothstep(x0-40.,x0+30.,p.x)*smoothstep(x1+40.,x1-30.,p.x)*smoothstep(face+170.,face,p.y);ao*=1.-.42*sh;}
+  // steel legs
+  for(int i=0;i<2;i++){float lx=i==0?x0+46.:x1-72.;if(p.x>lx&&p.x<lx+26.&&p.y>face&&p.y<uFloor-4.){float u=(p.x-lx)/26.;c=vec3(.55,.57,.6)*(.55+.6*sin(u*3.1416))+.12*pow(sin(u*3.1416),18.);ao=1.;}}
+ }else{
+  // the floor, seen from above: pale grey tiles
+  vec2 t=mod(p,vec2(140.));
+  c=vec3(.72,.72,.73)*(.97+.05*n(floor(p/140.)*7.)+.02*n(p*.5));
+  c*=1.-.12*(1.-smoothstep(0.,1.6,min(min(t.x,140.-t.x),min(t.y,140.-t.y))));
+  ao*=mix(.45,1.,smoothstep(0.,110.,p.y-uFloor));     // where the floor meets the wall
+  ao*=mix(.6,1.,smoothstep(0.,uW*.12,side));
+  for(int i=0;i<2;i++){float lx=i==0?x0+59.:x1-59.;float d=length((p-vec2(lx,uFloor+6.))*vec2(1.,2.6));ao*=mix(.55,1.,smoothstep(10.,60.,d));}
+ }
+ // the table top, a warm oak, seen from above
+ float td=box(p,vec2(x0,far),vec2(x1,front),16.);
+ if(td<0.){
+  float g=p.y*.06+n(vec2(p.x*.004,p.y*.05))*6.+n(vec2(p.x*.02,p.y*.3))*.8;
+  float plank=floor((p.y-far)/120.);
+  vec3 oak=mix(vec3(.64,.46,.3),vec3(.78,.59,.4),.5+.5*sin(g));
+  oak*=.92+.12*h(vec2(plank,3.));
+  oak*=1.-.25*(1.-smoothstep(0.,2.,abs(mod(p.y-far,120.)-60.)-58.));
+  c=oak*(1.+.06*n(p*.7));
+  ao=mix(.7,1.,smoothstep(0.,26.,-td));               // the rounded edges
+  ao*=mix(1.,1.18,smoothstep(front-26.,front-3.,p.y)*step(p.y,front-1.)); // a lit front edge
+  // the prism sits on the table: a soft contact shadow under it
+  vec2 q=(p-vec2(uPrism.x,uPrism.y+uPrism.z*.02))/vec2(uPrism.z*1.05,uPrism.z*.16);
+  ao*=1.-.5*exp(-dot(q,q)*1.6);
+  // a base plate under the laser's ceiling mount is not on the table; nothing more here
+ }else if(p.y>=front-16.&&p.y<face&&p.x>x0&&p.x<x1){
+  // the table's front face
+  float v=(p.y-front)/36.;
+  c=vec3(.42,.29,.19)*(1.-.35*clamp(v,0.,1.))*(.95+.08*n(vec2(p.x*.05,v*4.)));ao=1.;
+ }
+ // the laser hangs from a ceiling mount
+ float mx=uMount.x;
+ if(abs(p.x-mx)<5.&&p.y<uMount.y){float u=(p.x-mx+5.)/10.;c=vec3(.6,.62,.66)*(.5+.7*sin(u*3.1416));ao=1.;}
+ if(abs(p.x-mx)<34.&&p.y<10.){c=vec3(.7,.71,.73)*(.75+.25*(p.y/10.));ao=1.;}
+ // light from the beam brightens the table where it falls
+ vec2 sd=(p-uSpot.xy)/vec2(260.,110.);
+ vec3 spill=uSpotC*uSpot.z*exp(-dot(sd,sd))*.35;
+ // a soft overhead lamp over the table
+ float lamp=.82+.3*exp(-pow((p.x-(x0+x1)*.5)/(uW*.55),2.)-pow((p.y-far)/900.,2.));
+ gl_FragColor=vec4(c*ao*uL*lamp+spill,1.);
+}`,
+  });
+  let sceneKind: SceneKind = opts.scene ?? 'space';
+  let roomL = sceneKind === 'lab' ? 0.72 : 0;
 
   // physically based point lights with no distance falloff behave like the tuned look (intensity × π)
   const headLight = new T.PointLight('#ffffff', 0, 360, 0);
@@ -610,6 +700,13 @@ export function createPrismEngine(el: EngineElements, opts: EngineOptions): Pris
     return cum[cum.length - 1];
   }
 
+  function applyScene() {
+    const lab = sceneKind === 'lab';
+    back.material = lab ? labMat : starMat;
+    dustMat.color.set(lab ? '#fff4dc' : '#8f8ab8');
+    if (lab) roomL = on ? 0.4 : 0.72;
+    else applyLive();
+  }
   function applyLive() {
     const mob = W < 700;
     glassMat.opacity = S.glassOpacity;
@@ -789,6 +886,26 @@ export function createPrismEngine(el: EngineElements, opts: EngineOptions): Pris
     prism.rotation.y = reduce ? 0 : Math.sin(t * 0.35) * 0.22 * S.prismSway;
     prism.rotation.x = reduce ? 0 : Math.sin(t * 0.27) * 0.06 * S.prismSway;
     back.position.set(0, cam.position.y, -400);
+    if (sceneKind === 'lab') {
+      // dimmed lab: low room light, lower still while the laser is on
+      roomL += ((on ? 0.4 : 0.72) - roomL) * Math.min(1, dt * 2);
+      const u = labMat.uniforms;
+      const dpr = renderer.getPixelRatio();
+      u.uDpr.value = dpr;
+      u.uRes.value.set(W * dpr, H * dpr);
+      u.uScroll.value = sy;
+      u.uW.value = W;
+      u.uL.value = roomL;
+      const half = Math.min(W * 0.44, Math.max(R * 1.6, 520));
+      const front = exitY + fanL + (mob ? 70 : 90);
+      u.uTable.value.set(Math.max(laneL * 0.5, cx - half), cy - R - (mob ? 40 : 70), front, Math.min(W - laneL * 0.5, cx + half));
+      u.uFloor.value = front + 36 + Math.min(H * 0.5, mob ? 240 : 380);
+      u.uPrism.value.set(cx, exitY, R);
+      u.uMount.value.set(beamX, emitY - 100);
+      u.uSpot.value.set(exits[sel] ?? cx, exitY + fanL * 0.5, past && !gone ? g * 0.8 : 0);
+      u.uSpotC.value.set(COLORS[sel].color);
+      bloom.threshold = Math.max(S.bloomThreshold, roomL * 1.05 + 0.08);
+    }
     composer.render();
   }
 
@@ -818,6 +935,7 @@ export function createPrismEngine(el: EngineElements, opts: EngineOptions): Pris
   ro.observe(el.world);
   document.fonts?.ready.then(() => layout());
 
+  applyScene();
   layout();
   raf = requestAnimationFrame(frame);
 
@@ -845,6 +963,11 @@ export function createPrismEngine(el: EngineElements, opts: EngineOptions): Pris
       if (relayout) layout();
       else applyLive();
     },
+    setScene(kind) {
+      if (kind === sceneKind) return;
+      sceneKind = kind;
+      applyScene();
+    },
     dispose() {
       alive = false;
       cancelAnimationFrame(raf);
@@ -856,6 +979,9 @@ export function createPrismEngine(el: EngineElements, opts: EngineOptions): Pris
       [up, inner, fans, down, subs, mirrors, minis].forEach(clear);
       el.labels.innerHTML = '';
       composer.dispose();
+      labMat.dispose();
+      starMat.dispose();
+      backTex.dispose();
       envTex.dispose();
       pm.dispose();
       renderer.dispose();
