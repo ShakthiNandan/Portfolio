@@ -351,6 +351,11 @@ export default function PrismWorld({ onLegacy }: Props) {
     <div className={`pw-root${sceneKind === 'lab' ? ' pw-lab' : ''}`} style={{ ['--c' as string]: ray.color }}>
       <canvas ref={canvas} className="pw-gl" aria-hidden="true" />
       <div className="pw-top">
+        {gl && (
+          <button type="button" className="pw-btn pw-pwr" aria-pressed={on} onClick={() => setOn((v) => !v)}>
+            {on ? 'Laser on' : 'Laser off'}
+          </button>
+        )}
         {tuneMode && (
           <button type="button" className="pw-btn" aria-expanded={tuneOpen} onClick={() => setTuneOpen((v) => !v)}>
             Tune
@@ -374,11 +379,6 @@ export default function PrismWorld({ onLegacy }: Props) {
 
       <main className="pw-doc">
         <section className="pw-hero" ref={hero}>
-          {gl && (
-            <button type="button" className="pw-btn pw-pwr" aria-pressed={on} onClick={() => setOn((v) => !v)}>
-              {on ? 'Laser on' : 'Laser off'}
-            </button>
-          )}
           <div className="pw-txt pw-card">
             <h1>Nandan's Prism</h1>
             <p className="pw-lead">

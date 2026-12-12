@@ -652,7 +652,9 @@ void main(){
     const ps = docY(el.prismSection);
     // the colours start bunched at the prism, so you can read them, and spread out as you scroll past it
     const grow = Math.min(1, Math.max(0, (scrollY + H * 0.55 - exitY) / (fanL * 0.8)));
-    const len = fanL * (0.22 + 0.78 * (reduce ? 1 : grow));
+    // never so short that neighbouring labels sit on top of each other
+    const minLen = Math.min(fanL, ((W < 700 ? 40 : 46) / Math.max(0.02, fanSpread)));
+    const len = Math.max(minLen, fanL * (0.22 + 0.78 * (reduce ? 1 : grow)));
     fans.forEach((m, k) => {
       const a = (k - selAnim) * fanSpread, ox = exits[k], sa = Math.sin(a), ca = Math.cos(a);
       m.position.copy(P(ox, exitY));
@@ -873,7 +875,8 @@ void main(){
     const lit = litOn && fill > cum[1] && tail < exitLen ? g : 0;
     pCore.userData.v = (pCore.userData.v || 0) + (lit - (pCore.userData.v || 0)) * Math.min(1, dt * 2.5);
     pCore.position.copy(P(cx - R * 0.12, cy + R * 0.05, 10));
-    pCore.scale.setScalar(R * 0.9 * pCore.userData.v * Math.min(1, S.prismGlow * 1.5));
+    const labDim = sceneKind === 'lab' ? 0.45 : 1;
+    pCore.scale.setScalar(R * 0.9 * pCore.userData.v * Math.min(1, S.prismGlow * 1.5) * labDim);
     (pCore.material as THREE.SpriteMaterial).opacity = 0.12 * S.prismGlow;
     prismLight.position.copy(P(cx, cy, R * 0.9));
     prismLight.intensity = 0.35 * S.prismGlow * pCore.userData.v * PI;
@@ -884,7 +887,7 @@ void main(){
     sheenMat.uniforms.uA.value = 0.22 * S.gloss;
     sheenMat.uniforms.uP.value = reduce ? 0.2 : ((t * 0.18) % 2.6) - 1.3;
     pGlow.position.copy(P(exits[sel] ?? beamX, exitY, 30));
-    pGlow.scale.setScalar(past && !gone ? (mob ? 110 : 170) * g * (0.5 + 0.5 * S.prismGlow) : 0);
+    pGlow.scale.setScalar(past && !gone ? (mob ? 110 : 170) * g * (0.5 + 0.5 * S.prismGlow) * (labDim < 1 ? 0.7 : 1) : 0);
     (pGlow.material as THREE.SpriteMaterial).opacity = Math.min(1, 0.35 + 0.65 * S.prismGlow);
     edgeMat.opacity = 0.28 + 0.12 * S.prismGlow * pCore.userData.v;
     prism.rotation.z = (((3 - selAnim) * PI) / 180) * 1.6;
@@ -904,12 +907,13 @@ void main(){
       const half = Math.min(W * 0.34, Math.max(R * 1.25, 400));
       const front = exitY + fanL + (mob ? 70 : 90);
       u.uTable.value.set(Math.max(laneL * 0.5, cx - half), cy - R - (mob ? 40 : 70), front, Math.min(W - laneL * 0.5, cx + half));
-      u.uFloor.value = front + 36 + Math.min(H * 0.5, mob ? 240 : 380);
+      u.uFloor.value = front + 36 + (mob ? 28 : 46);
       u.uPrism.value.set(cx, exitY, R);
       u.uMount.value.set(beamX, emitY - 100);
       u.uSpot.value.set(exits[sel] ?? cx, exitY + fanL * 0.5, past && !gone ? g * 0.8 : 0);
       u.uSpotC.value.set(COLORS[sel].color);
-      bloom.threshold = Math.max(S.bloomThreshold, roomL * 1.05 + 0.08);
+      bloom.threshold = Math.max(S.bloomThreshold, roomL * 1.05 + 0.18);
+      bloom.strength = S.bloom * (mob ? 0.8 : 1) * 0.5;
     }
     composer.render();
   }
