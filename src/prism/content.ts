@@ -12,6 +12,8 @@ export interface Action {
   label: string;
   src: string;
   title: string;
+  /** a still image shown before a game starts */
+  poster?: string;
 }
 
 export interface Pane {
@@ -130,7 +132,7 @@ const work: Ray = {
   name: 'Work',
   color: '#5b5cf6',
   title: 'Work',
-  intro: 'Each mirror is a move from one job to the next, starting with my first freelance work and ending where I am now.',
+  intro: 'From freelance 3D work to software engineering, every role I have held, in order.',
   items: [
     {
       kind: 'text',
@@ -186,7 +188,7 @@ const work: Ray = {
       kind: 'split',
       title: 'Software Development Engineer',
       meta: 'Two roles at the same time · 2026 to now',
-      text: 'Since January 2026 I have worked two jobs side by side, so the beam splits into two streams that run on together.',
+      text: 'Since January 2026 I have worked two roles side by side.',
       split: [
         {
           title: 'Intelitor',
@@ -209,7 +211,7 @@ const projects: Ray = {
   name: 'Projects',
   color: '#2f86ff',
   title: 'Projects',
-  intro: 'Each category is a smaller prism. As you reach it, it grows to full size and splits the light into its projects.',
+  intro: 'Software I have designed and built, grouped by the kind of problem each one solves.',
   items: [
     {
       kind: 'prism',
@@ -435,27 +437,27 @@ const games: Ray = {
   name: 'Games',
   color: '#ff8a2b',
   title: 'Games',
-  intro: 'Small games I made. The Godot ones run right here in your browser.',
+  intro: 'Small games I made in Godot and for Android. The Godot games are playable right here.',
   items: [
     {
       kind: 'text',
       title: 'Ace',
       meta: 'Android · in development',
-      text: 'A game against an AI opponent. It is also on the green ray with my other Android apps, and is still being tuned before release.',
+      text: 'A game against an AI opponent. It is still being tuned before release.',
     },
     {
       kind: 'text',
       title: 'Pizza',
       meta: 'Godot · playable in the browser',
       text: 'Make pizzas and serve them to your customers, in a small game built in Godot.',
-      action: { kind: 'game', label: 'Play Pizza', src: '/data/HTML/pizza-wrapper.html', title: 'Pizza' },
+      action: { kind: 'game', label: 'Play Pizza', src: '/data/HTML/pizza-wrapper.html', title: 'Pizza', poster: '/data/Pizza/Pizza.png' },
     },
     {
       kind: 'text',
       title: 'Akka Birthday',
       meta: 'Godot · playable in the browser',
       text: 'A small birthday game made in Godot.',
-      action: { kind: 'game', label: 'Play Akka Birthday', src: '/data/HTML/game-wrapper.html', title: 'Akka Birthday' },
+      action: { kind: 'game', label: 'Play Akka Birthday', src: '/data/HTML/game-wrapper.html', title: 'Akka Birthday', poster: '/data/HTML/akka%20Birthday.png' },
     },
   ],
 };
@@ -467,7 +469,7 @@ const art: Ray = {
   name: '3D art',
   color: '#ff3b3b',
   title: '3D art',
-  intro: 'Models I made in Blender. Open any of them to turn it around and look closer.',
+  intro: 'Models I made in Blender, from characters and props to full buildings. Drag any model to turn it.',
   items: [
     {
       kind: 'text',

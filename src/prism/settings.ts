@@ -15,6 +15,7 @@ export interface PrismSettings {
   glassOpacity: number;
   rainbowSheen: number;
   gloss: number;
+  prismGlow: number;
   prismSway: number;
   dust: number;
   scrollFront: number;
@@ -28,19 +29,20 @@ export const DEFAULT_SETTINGS: PrismSettings = {
   fanSpread: 12,
   fanLength: 0.8,
   beamWidth: 1,
-  bloom: 1.2,
-  bloomRadius: 0.55,
-  bloomThreshold: 0.32,
-  glassOpacity: 0.1,
-  rainbowSheen: 0.55,
-  gloss: 1,
+  bloom: 0.85,
+  bloomRadius: 0.5,
+  bloomThreshold: 0.42,
+  glassOpacity: 0.08,
+  rainbowSheen: 0.35,
+  gloss: 0.7,
+  prismGlow: 0.4,
   prismSway: 1,
   dust: 0.35,
   scrollFront: 0.78,
   travelSpeed: 1400,
 };
 
-const KEY = 'prismTune2';
+const KEY = 'prismTune3';
 
 /** Saved tuning only applies when the tune panel is in use, so normal visitors always get the defaults. */
 export function loadSettings(useSaved: boolean): PrismSettings {
@@ -84,6 +86,7 @@ export const TUNE_GROUPS: { title: string; controls: TuneControl[] }[] = [
       { key: 'glassOpacity', label: 'Glass tint', min: 0, max: 0.8, step: 0.01, apply: 'live' },
       { key: 'rainbowSheen', label: 'Rainbow sheen', min: 0, max: 1, step: 0.01, apply: 'live' },
       { key: 'gloss', label: 'Gloss', min: 0, max: 3, step: 0.01, apply: 'live' },
+      { key: 'prismGlow', label: 'Inner glow', min: 0, max: 1.5, step: 0.01, apply: 'live' },
       { key: 'prismSway', label: 'Gentle sway', min: 0, max: 3, step: 0.01, apply: 'live' },
     ],
   },

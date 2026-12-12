@@ -334,7 +334,10 @@ export function createPrismEngine(el: EngineElements, opts: EngineOptions): Pris
     const ps = el.prismSection;
     const top = docY(ps);
     r.setProperty('--beam', beamX + 'px');
-    cy = top + Math.max(H * 0.5, R * 1.15 + (mob ? 150 : 170));
+    // keep the prism's tip clear of the text card above it
+    const pt = ps.querySelector<HTMLElement>('.pw-ptxt');
+    const textBottom = pt ? pt.offsetTop + pt.offsetHeight + (mob ? 28 : 44) : 0;
+    cy = top + Math.max(H * 0.5, R * 1.15 + (mob ? 150 : 170), textBottom + R);
     ps.style.height = Math.round(cy + R * 0.5 + H * S.fanLength + (mob ? 140 : 180) - top) + 'px';
     renderer.setSize(W, H, false);
     composer.setSize(W, H);
@@ -459,7 +462,7 @@ export function createPrismEngine(el: EngineElements, opts: EngineOptions): Pris
     Object.assign(u0.userData, { s: 0, l: entryY - emitY });
     up.push(u0);
     COLORS.forEach((c, k) => {
-      const m = seg(P(beamX, entryY), P(exits[k], exitY), k === sel ? '#ffffff' : c.color, (mob ? 10 : 14) * S.beamWidth, k === sel ? 0.7 : 0.45, 0, 8);
+      const m = seg(P(beamX, entryY), P(exits[k], exitY), k === sel ? '#ffffff' : c.color, (mob ? 10 : 14) * S.beamWidth, k === sel ? 0.5 : 0.3, 0, 8);
       Object.assign(m.userData, { s: cum[1], l: cum[2] - cum[1] });
       inner.push(m);
     });
@@ -763,14 +766,15 @@ export function createPrismEngine(el: EngineElements, opts: EngineOptions): Pris
     laserLight.intensity = on ? 1.6 * PI : 0;
     lensMat.emissiveIntensity += ((on ? 4 : 0) - lensMat.emissiveIntensity) * Math.min(1, dt * 6);
     lensGlow.position.copy(laser.localToWorld(tmp.set(0, -53, 8)));
-    lensGlow.scale.setScalar(on ? 60 : 0);
+    lensGlow.scale.setScalar(on ? 44 : 0);
     // the prism glows from inside once light is in it
     const lit = litOn && fill > cum[1] && tail < exitLen ? g : 0;
     pCore.userData.v = (pCore.userData.v || 0) + (lit - (pCore.userData.v || 0)) * Math.min(1, dt * 2.5);
     pCore.position.copy(P(cx - R * 0.12, cy + R * 0.05, 10));
-    pCore.scale.setScalar(R * 0.9 * pCore.userData.v);
+    pCore.scale.setScalar(R * 0.9 * pCore.userData.v * Math.min(1, S.prismGlow * 1.5));
+    (pCore.material as THREE.SpriteMaterial).opacity = 0.12 * S.prismGlow;
     prismLight.position.copy(P(cx, cy, R * 0.9));
-    prismLight.intensity = 0.35 * pCore.userData.v * PI;
+    prismLight.intensity = 0.35 * S.prismGlow * pCore.userData.v * PI;
     keyA.position.copy(P(cx - R * 1.6, cy - R * 1.4, R * 1.6));
     keyB.position.copy(P(cx + R * 1.8, cy + R * 0.6, R * 1.2));
     keyA.intensity = 1.1 * S.gloss * PI;
@@ -778,8 +782,9 @@ export function createPrismEngine(el: EngineElements, opts: EngineOptions): Pris
     sheenMat.uniforms.uA.value = 0.22 * S.gloss;
     sheenMat.uniforms.uP.value = reduce ? 0.2 : ((t * 0.18) % 2.6) - 1.3;
     pGlow.position.copy(P(exits[sel] ?? beamX, exitY, 30));
-    pGlow.scale.setScalar(past && !gone ? (mob ? 110 : 170) * g : 0);
-    edgeMat.opacity = 0.4 + 0.2 * pCore.userData.v;
+    pGlow.scale.setScalar(past && !gone ? (mob ? 110 : 170) * g * (0.5 + 0.5 * S.prismGlow) : 0);
+    (pGlow.material as THREE.SpriteMaterial).opacity = Math.min(1, 0.35 + 0.65 * S.prismGlow);
+    edgeMat.opacity = 0.28 + 0.12 * S.prismGlow * pCore.userData.v;
     prism.rotation.z = (((3 - selAnim) * PI) / 180) * 1.6;
     prism.rotation.y = reduce ? 0 : Math.sin(t * 0.35) * 0.22 * S.prismSway;
     prism.rotation.x = reduce ? 0 : Math.sin(t * 0.27) * 0.06 * S.prismSway;

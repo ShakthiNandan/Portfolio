@@ -4,7 +4,7 @@ import { RAYS, type Action, type Item, type Pane } from './content';
 import { createPrismEngine, webglAvailable, type PrismEngine } from './engine';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, TUNE_GROUPS, type PrismSettings } from './settings';
 
-const ModelViewer = lazy(() => import('../components/ModelViewer'));
+const InlineModel = lazy(() => import('./InlineModel'));
 
 interface Props {
   onLegacy: () => void;
@@ -39,11 +39,65 @@ function PaneCard({ pane, color }: { pane: Pane; color: string }) {
   );
 }
 
-function ItemView({ item, sel, onOpen }: { item: Item; sel: number; onOpen: (a: Action) => void }) {
+function GameStage({ action }: { action: Action }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const onFs = () => setFull(document.fullscreenElement === box.current);
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, []);
+  const stop = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    setPlaying(false);
+    setLoaded(false);
+  };
+  const fullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else box.current?.requestFullscreen?.().catch(() => {});
+  };
+  return (
+    <div className="pw-stage pw-game" ref={box}>
+      {playing ? (
+        <>
+          <iframe src={action.src} title={action.title} allow="autoplay; fullscreen; gamepad" onLoad={() => setLoaded(true)} />
+          {!loaded && <div className="pw-stage-msg">Starting {action.title}…</div>}
+          <div className="pw-stagebar">
+            <button type="button" className="pw-btn" onClick={fullscreen}>
+              {full ? 'Exit full screen' : 'Full screen'}
+            </button>
+            <button type="button" className="pw-btn" onClick={stop}>
+              Stop
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="pw-poster" style={action.poster ? { backgroundImage: `url("${action.poster}")` } : undefined}>
+          <button type="button" className="pw-btn pw-primary pw-play" onClick={() => setPlaying(true)}>
+            ▶ {action.label}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stage({ action }: { action: Action }) {
+  if (action.kind === 'game') return <GameStage action={action} />;
+  return (
+    <Suspense fallback={<div className="pw-stage pw-model"><div className="pw-stage-msg">Loading the model…</div></div>}>
+      <InlineModel src={action.src} title={action.title} />
+    </Suspense>
+  );
+}
+
+function ItemView({ item, sel }: { item: Item; sel: number }) {
   if (item.kind === 'prism') {
     return (
       <div className="pw-item pz" data-kind="prism">
-        <div className="pw-pzt">
+        <div className="pw-pzt pw-card">
           <h3>{item.title}</h3>
           <p>{item.text}</p>
         </div>
@@ -61,107 +115,78 @@ function ItemView({ item, sel, onOpen }: { item: Item; sel: number; onOpen: (a: 
   if (item.kind === 'split') {
     return (
       <div className="pw-item" data-kind="split">
-        <h3>{item.title}</h3>
-        <p className="pw-meta">{item.meta}</p>
-        <p className="pw-text">{item.text}</p>
-        <div className="pw-two">
-          {item.split.map((s) => (
-            <div key={s.title}>
-              <h4>{s.title}</h4>
-              <p className="pw-meta">{s.meta}</p>
-              <p>{s.text}</p>
-            </div>
-          ))}
-        </div>
+        <article className="pw-card">
+          <header className="pw-card-head">
+            <p className="pw-meta">{item.meta}</p>
+            <h3>{item.title}</h3>
+          </header>
+          <div className="pw-card-body">
+            <p className="pw-text">{item.text}</p>
+          </div>
+          <div className="pw-two">
+            {item.split.map((s) => (
+              <div key={s.title}>
+                <p className="pw-meta">{s.meta}</p>
+                <h4>{s.title}</h4>
+                <p>{s.text}</p>
+              </div>
+            ))}
+          </div>
+        </article>
       </div>
     );
   }
   return (
     <div className="pw-item" data-kind="text">
-      <h3>{item.title}</h3>
-      <p className="pw-meta">{item.meta}</p>
-      <p className="pw-text">{item.text}</p>
-      {item.list && (
-        <ul className="pw-list">
-          {item.list.map((e) => (
-            <li key={e.title + (e.note ?? '')}>
-              {e.href ? (
-                <a href={e.href} target="_blank" rel="noreferrer">
-                  {e.title}
-                </a>
-              ) : (
-                e.title
-              )}
-              {e.note && <small>{e.note}</small>}
-            </li>
-          ))}
-        </ul>
-      )}
-      {item.tagGroups && (
-        <div className="pw-groups">
-          {item.tagGroups.map((g) => (
-            <div key={g.title}>
-              <h4>{g.title}</h4>
-              <div className="pw-tags">
-                {g.items.map((t) => (
-                  <span key={t}>{t}</span>
-                ))}
-              </div>
+      <article className="pw-card">
+        <header className="pw-card-head">
+          <p className="pw-meta">{item.meta}</p>
+          <h3>{item.title}</h3>
+        </header>
+        <div className="pw-card-body">
+          <p className="pw-text">{item.text}</p>
+          {item.list && (
+            <ul className="pw-list">
+              {item.list.map((e) => (
+                <li key={e.title + (e.note ?? '')}>
+                  {e.href ? (
+                    <a href={e.href} target="_blank" rel="noreferrer">
+                      {e.title}
+                    </a>
+                  ) : (
+                    <span>{e.title}</span>
+                  )}
+                  {e.note && <small>{e.note}</small>}
+                </li>
+              ))}
+            </ul>
+          )}
+          {item.tagGroups && (
+            <div className="pw-groups">
+              {item.tagGroups.map((g) => (
+                <div key={g.title}>
+                  <h4>{g.title}</h4>
+                  <div className="pw-tags">
+                    {g.items.map((t) => (
+                      <span key={t}>{t}</span>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      )}
-      {(item.links || item.action) && (
-        <div className="pw-links">
-          {item.action && (
-            <button type="button" className="pw-btn" onClick={() => onOpen(item.action!)}>
-              {item.action.kind === 'game' ? '▶ ' : '◆ '}
-              {item.action.label}
-            </button>
           )}
-          {item.links?.map((l) => (
-            <a key={l.href} className="pw-btn" href={l.href} target={l.href.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer">
-              {l.label}
-            </a>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Viewer({ action, onClose }: { action: Action; onClose: () => void }) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [onClose]);
-  return (
-    <div className="pw-modal" role="dialog" aria-modal="true" aria-label={action.title} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="pw-modal-box">
-        <div className="pw-modal-bar">
-          <strong>{action.title}</strong>
-          <button ref={closeRef} type="button" className="pw-btn" onClick={onClose}>
-            Close
-          </button>
-        </div>
-        <div className="pw-modal-body">
-          {action.kind === 'game' ? (
-            <iframe src={action.src} title={action.title} allow="autoplay; fullscreen; gamepad" />
-          ) : (
-            <Suspense fallback={<p style={{ padding: 20 }}>Loading the model…</p>}>
-              <ModelViewer modelPath={action.src} height="100%" backgroundColor="#0c0b17" />
-            </Suspense>
+          {item.links && (
+            <div className="pw-links">
+              {item.links.map((l) => (
+                <a key={l.href} className="pw-btn" href={l.href} target={l.href.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer">
+                  {l.label}
+                </a>
+              ))}
+            </div>
           )}
         </div>
-      </div>
+        {item.action && <Stage action={item.action} />}
+      </article>
     </div>
   );
 }
@@ -218,7 +243,6 @@ export default function PrismWorld({ onLegacy }: Props) {
   const [sel, setSel] = useState(START);
   const [on, setOn] = useState(false);
   const [gl] = useState(webglAvailable);
-  const [viewing, setViewing] = useState<Action | null>(null);
   const [settings, setSettings] = useState(() => loadSettings(tuneMode));
   const [tuneOpen, setTuneOpen] = useState(false);
 
@@ -335,14 +359,13 @@ export default function PrismWorld({ onLegacy }: Props) {
               {on ? 'Laser on' : 'Laser off'}
             </button>
           )}
-          <div className="pw-txt">
+          <div className="pw-txt pw-card">
             <h1>Nandan's Prism</h1>
             <p className="pw-lead">
-              I'm Shakthi Nandan, a software development engineer in Coimbatore.
-              {gl
-                ? ' Switch the laser on and scroll to follow the light through seven paths of my work and life.'
-                : ' Scroll down to explore seven paths of my work and life.'}
+              I'm Shakthi Nandan, a software development engineer in Coimbatore. I build software for physical security products,
+              along with Android apps, games and 3D art.
             </p>
+            <p className="pw-hint">{gl ? 'Turn on the laser and scroll to begin.' : 'Scroll to begin.'}</p>
           </div>
           <div className="pw-cue" aria-hidden="true">
             Scroll <span>↓</span>
@@ -350,12 +373,10 @@ export default function PrismWorld({ onLegacy }: Props) {
         </section>
 
         <section className="pw-prismsec" ref={prismSection} aria-label="Choose a path">
-          <div className="pw-ptxt">
+          <div className="pw-ptxt pw-card">
             <h2>Seven paths</h2>
-            <p className="pw-sub">
-              The prism splits the light into seven colours, and each one is a different part of my world. Click the prism to turn it
-              toward the next colour, or pick a colour by name.
-            </p>
+            <p className="pw-sub">Seven parts of my work and life, one for each colour.</p>
+            <p className="pw-hint">Tap the prism to turn it to the next colour, or choose one by name.</p>
           </div>
           <button
             ref={prismButton}
@@ -388,10 +409,13 @@ export default function PrismWorld({ onLegacy }: Props) {
 
         <p className="pw-sr" aria-live="polite">Now showing {ray.name}.</p>
         <section className="pw-world" ref={world} aria-label={ray.title}>
-          <h2>{ray.title}</h2>
-          <p className="pw-sub">{ray.intro}</p>
+          <header className="pw-head">
+            <p className="pw-eyebrow">{ray.name}</p>
+            <h2>{ray.title}</h2>
+            <p className="pw-sub">{ray.intro}</p>
+          </header>
           {ray.items.map((it) => (
-            <ItemView key={it.title} item={it} sel={sel} onOpen={setViewing} />
+            <ItemView key={it.title} item={it} sel={sel} />
           ))}
         </section>
 
@@ -402,7 +426,6 @@ export default function PrismWorld({ onLegacy }: Props) {
               Next path: <b>{next.name}</b>
             </span>
           </button>
-          <p className="pw-sub">The prism turns to the next colour once you're back at it, and the light runs down again.</p>
         </div>
 
         <footer className="pw-foot">
@@ -416,7 +439,6 @@ export default function PrismWorld({ onLegacy }: Props) {
       </main>
 
       {!gl && <div className="pw-nogl">Your browser can't draw the 3D light here, so you're seeing the text version. Everything is still here.</div>}
-      {viewing && <Viewer action={viewing} onClose={() => setViewing(null)} />}
     </div>
   );
 }
