@@ -417,7 +417,7 @@ void main(){
     laneR = W - laneL;
     const r = document.documentElement.style;
     r.setProperty('--laneL', laneL + 'px');
-    r.setProperty('--gutter', (mob ? 36 : 70) + 'px');
+    r.setProperty('--gutter', (mob ? 14 : 70) + 'px');
     R = Math.round((mob ? Math.min(W * 0.4, H * 0.27) : Math.min(W * 0.27, H * 0.36, 400)) * S.prismSize);
     cx = W / 2;
     beamX = Math.round(cx - R * S.entry);
@@ -608,9 +608,15 @@ void main(){
           const rc = pane.getBoundingClientRect();
           const ty = docY(li) + Math.min(26, li.offsetHeight / 2);
           const leftCol = docX(pane) + rc.width / 2 < X0;
-          const tx = leftCol ? docX(pane) + rc.width + 2 : docX(pane) - 2;
-          const m = seg(P(X0, py), P(tx, ty), COLORS[(sel + k) % 7].color, mob ? 10 : 13, 0.9, 0.35);
-          Object.assign(m.userData, { len: at, to: P(tx, ty) });
+          let tx = leftCol ? docX(pane) + rc.width + 2 : docX(pane) - 2;
+          let tyy = ty;
+          // phones stack the panes in one column: each ray lands on the top edge of its pane
+          if (mob) {
+            tx = docX(pane) + Math.min(rc.width - 30, 40 + k * 24);
+            tyy = docY(pane) + 2;
+          }
+          const m = seg(P(X0, py), P(tx, tyy), COLORS[(sel + k) % 7].color, mob ? 10 : 13, 0.9, 0.35);
+          Object.assign(m.userData, { len: at, to: P(tx, tyy) });
           subs.push(m);
           rays.push(m);
         });

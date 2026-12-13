@@ -190,13 +190,20 @@ html.pw-mode, html.pw-mode body {
 @media (max-width: 700px) {
   .pw-card { border-radius: 22px; }
   .pw-hero .pw-txt { top: 30vh; left: 16px; right: 16px; }
-  .pw-ptxt { left: calc(var(--beam, 30vw) + 22px); right: 12px; }
-  .pw-cols { column-gap: 56px; }
+  .pw-card { padding: 22px 20px; }
+  .pw-ptxt { left: 16px; right: 16px; }
+  /* phones: one full-width column of cards */
+  .pw-world { padding: 4vh calc(var(--laneL, 16px) + 14px) 22vh; }
+  .pw-item { padding-top: 40px; }
+  .pw-item.pz { padding: 40px 0 6vh; }
+  .pw-cols { grid-template-columns: 1fr; row-gap: 14px; }
   .pw-pzt { width: 100%; }
-  .pw-pane { padding: 12px 13px; border-radius: 16px; }
-  .pw-pane img { width: calc(100% + 26px); margin: -12px -13px 10px; }
-  .pw-pane b { font-size: 15px; }
-  .pw-pane p { font-size: 13px; }
+  .pw-pane { padding: 18px 18px; border-radius: 18px; }
+  .pw-pane img { width: calc(100% + 36px); margin: -18px -18px 14px; }
+  .pw-pane b { font-size: 19px; }
+  .pw-pane p { font-size: 15px; }
+  .pw-text { font-size: 16px; }
+  .pw-two > div { padding: 18px; }
   .pw-tags { display: none; }
   .pw-tune { left: 8px; right: 8px; width: auto; }
   .pw-top { padding: 10px 10px 22px; gap: 6px; }
@@ -228,3 +235,5 @@ html.pw-mode, html.pw-mode body {
 /* resume download */
 .pw-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 @media (max-width: 700px) { .pw-top .pw-wide { display: none; } }
+/* long words wrap instead of running out of their card */
+.pw-root h1, .pw-root h2, .pw-root h3, .pw-root h4, .pw-pane b, .pw-pane p, .pw-text { overflow-wrap: break-word; hyphens: auto; }
