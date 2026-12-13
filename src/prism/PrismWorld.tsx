@@ -379,6 +379,9 @@ export default function PrismWorld({ onLegacy }: Props) {
             {sceneKind === 'lab' ? 'Space view' : 'Lab view'}
           </button>
         )}
+        <a className="pw-btn pw-wide" href="/resume.pdf" download="Shakthi_Nandan_Resume.pdf">
+          Resume
+        </a>
         <button type="button" className="pw-btn" onClick={onLegacy}>
           Switch to legacy
         </button>
@@ -393,6 +396,11 @@ export default function PrismWorld({ onLegacy }: Props) {
               I'm Shakthi Nandan, a software development engineer in Coimbatore. I build software for physical security products,
               along with Android apps, games and 3D art.
             </p>
+            <div className="pw-actions">
+              <a className="pw-btn pw-primary" href="/resume.pdf" download="Shakthi_Nandan_Resume.pdf">
+                Download resume
+              </a>
+            </div>
             <p className="pw-hint">{gl ? 'Turn on the laser and scroll to begin.' : 'Scroll to begin.'}</p>
           </div>
           <div className="pw-cue" aria-hidden="true">

@@ -225,3 +225,6 @@ html.pw-mode, html.pw-mode body {
 .pw-nextname b { color: var(--nc); text-shadow: 0 0 12px var(--nc); }
 /* in the lab, text that sits straight on the wall is dark, so it reads against the plaster */
 .pw-lab .pw-cue { color: rgba(18, 18, 22, .78); }
+/* resume download */
+.pw-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+@media (max-width: 700px) { .pw-top .pw-wide { display: none; } }
