@@ -217,22 +217,29 @@ html.pw-mode, html.pw-mode body {
 }
 @media (prefers-reduced-motion: reduce) {
   .pw-cue span { animation: none; }
-  .pw-pane, .pw-root .pw-btn, .pw-root .pw-nextbtn { transition: none; }
+  .pw-pane, .pw-root .pw-btn, .pw-root .pw-sidebtn { transition: none; }
 }
 
-/* end of each path: back up to the prism for the next colour */
-.pw-next { position: relative; z-index: 1; text-align: center; padding: 0 24px 14vh; margin-top: -18vh; }
-.pw-root .pw-nextbtn {
-  display: inline-flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; color: var(--ink);
-  padding: 22px 38px; border-radius: 28px; border: 1px solid color-mix(in srgb, var(--nc) 45%, transparent);
+/* previous / next colour sit on the left and right edges while you read a path */
+.pw-side { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.pw-side.pw-show { opacity: 1; }
+.pw-side.pw-show .pw-sidebtn { pointer-events: auto; }
+.pw-root .pw-sidebtn {
+  position: absolute; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px;
+  cursor: pointer; color: var(--ink); padding: 18px 12px; border-radius: 22px; border: 1px solid color-mix(in srgb, var(--nc) 45%, transparent);
   background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
-  box-shadow: 0 0 30px color-mix(in srgb, var(--nc) 25%, transparent), inset 0 1px 0 rgba(255,255,255,.06);
-  transition: transform .3s, box-shadow .3s;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--nc) 25%, transparent); transition: box-shadow .3s, transform .3s;
 }
-.pw-root .pw-nextbtn:hover { transform: translateY(-3px); box-shadow: 0 0 40px color-mix(in srgb, var(--nc) 55%, transparent), inset 0 1px 0 rgba(255,255,255,.2); }
-.pw-nextup { font: 700 clamp(22px, 2.6vw, 32px)/1.15 var(--display); letter-spacing: -.03em; }
-.pw-nextname { font-size: 15px; color: var(--body); }
-.pw-nextname b { color: var(--nc); text-shadow: 0 0 12px var(--nc); }
+.pw-sideL { left: 12px; } .pw-sideR { right: 12px; }
+.pw-sidebtn span { font: 700 26px/1 var(--display); }
+.pw-sidebtn b { font-size: 12px; color: var(--nc); text-shadow: 0 0 10px var(--nc); writing-mode: vertical-rl; letter-spacing: .08em; }
+.pw-root .pw-sidebtn:hover { transform: translateY(-50%) scale(1.06); box-shadow: 0 0 36px color-mix(in srgb, var(--nc) 55%, transparent); }
+@media (max-width: 700px) {
+  .pw-root .pw-sidebtn { padding: 10px 3px; gap: 4px; border-radius: 14px; opacity: .92; }
+  .pw-sidebtn span { font-size: 18px; }
+  .pw-sidebtn b { font-size: 11px; letter-spacing: .04em; }
+  .pw-sideL { left: 1px; } .pw-sideR { right: 1px; }
+}
 /* in the lab, text that sits straight on the wall is dark, so it reads against the plaster */
 .pw-lab .pw-cue { color: rgba(18, 18, 22, .78); }
 /* resume download */

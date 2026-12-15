@@ -263,12 +263,19 @@ export default function PrismWorld({ onLegacy }: Props) {
 
   const ray = RAYS[sel];
   const next = RAYS[(sel + 1) % 7];
+  const prev = RAYS[(sel + 6) % 7];
   const turn = useCallback((d: number) => setSel((s) => (s + d + 7) % 7), []);
+  const travelling = useRef(false);
 
   // scroll back up to the prism, then turn it, so you see it swing to the next colour
-  const backToPrism = () => {
+  const backToPrism = (d = 1) => {
+    if (travelling.current) return;
+    travelling.current = true;
     const target = prismSection.current;
-    if (!target) return turn(1);
+    if (!target) {
+      travelling.current = false;
+      return turn(d);
+    }
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     let done = false;
@@ -276,8 +283,9 @@ export default function PrismWorld({ onLegacy }: Props) {
       if (done) return;
       done = true;
       removeEventListener('scrollend', go);
-      turn(1);
+      turn(d);
       prismButton.current?.focus({ preventScroll: true });
+      window.setTimeout(() => (travelling.current = false), 700);
     };
     if (reduce) return go();
     addEventListener('scrollend', go, { once: true });
@@ -339,12 +347,96 @@ export default function PrismWorld({ onLegacy }: Props) {
   }, [sceneKind]);
 
   const topBar = useRef<HTMLDivElement>(null);
+  const sideNav = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onScroll = () => topBar.current?.classList.toggle('pw-scrolled', window.scrollY > 24);
+    const onScroll = () => {
+      topBar.current?.classList.toggle('pw-scrolled', window.scrollY > 24);
+      const ps = prismSection.current;
+      const inPath = !!ps && window.scrollY > ps.offsetTop + ps.offsetHeight * 0.6;
+      sideNav.current?.classList.toggle('pw-show', inPath);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  // keep scrolling down past the end of a path and it carries you up to the prism and on to the next colour
+  const advance = useRef<(d?: number) => void>(backToPrism);
+  advance.current = backToPrism;
+  useEffect(() => {
+    const atEnd = () => {
+      const ps = prismSection.current;
+      return !!ps && window.scrollY > ps.offsetTop + ps.offsetHeight && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    };
+    let pull = 0;
+    let lastY = 0;
+    const fire = () => {
+      pull = 0;
+      advance.current(1);
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (!atEnd() || e.deltaY <= 0) {
+        pull = 0;
+        return;
+      }
+      pull += e.deltaY;
+      if (pull > 240) fire();
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      lastY = e.touches[0].clientY;
+      pull = 0;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const y = e.touches[0].clientY;
+      if (atEnd() && y < lastY) {
+        pull += lastY - y;
+        if (pull > 140) fire();
+      } else pull = 0;
+      lastY = y;
+    };
+    addEventListener('wheel', onWheel, { passive: true });
+    addEventListener('touchstart', onTouchStart, { passive: true });
+    addEventListener('touchmove', onTouchMove, { passive: true });
+    return () => {
+      removeEventListener('wheel', onWheel);
+      removeEventListener('touchstart', onTouchStart);
+      removeEventListener('touchmove', onTouchMove);
+    };
+  }, []);
+
+  // swipe sideways to turn the prism: left for the next colour, right for the previous one
+  useEffect(() => {
+    let x0 = 0;
+    let y0 = 0;
+    let t0 = 0;
+    let ignore = false;
+    const onStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      x0 = t.clientX;
+      y0 = t.clientY;
+      t0 = Date.now();
+      // don't hijack swipes meant for the 3D models, games or form fields
+      ignore = e.touches.length > 1 || !!(e.target as Element | null)?.closest?.('.pw-stage, canvas.pw-model, input, textarea, select');
+    };
+    const onEnd = (e: TouchEvent) => {
+      if (ignore) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - x0;
+      const dy = t.clientY - y0;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - t0 > 800) return;
+      const ps = prismSection.current;
+      if (!ps || window.scrollY < ps.offsetTop - window.innerHeight * 0.5) return;
+      const d = dx < 0 ? 1 : -1;
+      if (window.scrollY > ps.offsetTop + ps.offsetHeight * 0.6) advance.current(d);
+      else turn(d);
+    };
+    addEventListener('touchstart', onStart, { passive: true });
+    addEventListener('touchend', onEnd, { passive: true });
+    return () => {
+      removeEventListener('touchstart', onStart);
+      removeEventListener('touchend', onEnd);
+    };
+  }, [turn]);
 
   const changeSettings = (s: PrismSettings, relayout: boolean) => {
     setSettings(s);
@@ -454,15 +546,6 @@ export default function PrismWorld({ onLegacy }: Props) {
           ))}
         </section>
 
-        <div className="pw-next">
-          <button type="button" className="pw-nextbtn" style={{ ['--nc' as string]: next.color }} onClick={backToPrism}>
-            <span className="pw-nextup">↑ Back to the prism</span>
-            <span className="pw-nextname">
-              Next path: <b>{next.name}</b>
-            </span>
-          </button>
-        </div>
-
         <footer className="pw-foot">
           <p>
             © {new Date().getFullYear()} Shakthi Nandan · Built with React and three.js ·{' '}
@@ -472,6 +555,17 @@ export default function PrismWorld({ onLegacy }: Props) {
           </p>
         </footer>
       </main>
+
+      <div className="pw-side" ref={sideNav}>
+        <button type="button" className="pw-sidebtn pw-sideL" style={{ ['--nc' as string]: prev.color }} onClick={() => backToPrism(-1)} aria-label={`Previous path: ${prev.name}`}>
+          <span aria-hidden="true">←</span>
+          <b>{prev.name}</b>
+        </button>
+        <button type="button" className="pw-sidebtn pw-sideR" style={{ ['--nc' as string]: next.color }} onClick={() => backToPrism(1)} aria-label={`Next path: ${next.name}`}>
+          <span aria-hidden="true">→</span>
+          <b>{next.name}</b>
+        </button>
+      </div>
 
       {!gl && <div className="pw-nogl">Your browser can't draw the 3D light here, so you're seeing the text version. Everything is still here.</div>}
     </div>
