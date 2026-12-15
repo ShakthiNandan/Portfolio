@@ -585,13 +585,31 @@ void main(){
       addMirror(nx, y, dir, col).userData.len = cum[cum.length - 1];
       cur = nx;
     };
+    const endBtn = document.querySelector<HTMLElement>('.pw-nextbtn');
+    const end = {
+      btn: endBtn,
+      y: endBtn ? docY(endBtn) + endBtn.offsetHeight / 2 : docY(world) + world.offsetHeight - 60,
+      side: (x: number) => {
+        if (!endBtn) return x;
+        const bx = docX(endBtn);
+        return x < bx ? bx - 2 : bx + endBtn.offsetWidth + 2;
+      },
+    };
     const items = [...world.querySelectorAll<HTMLElement>('.pw-item')];
+    // the middle of the empty gap between the previous item's card and this item's card, so a crossing beam
+    // and its mirrors sit clear of both cards
+    const gapMid = (i: number) => {
+      const card = (items[i].firstElementChild as HTMLElement) ?? items[i];
+      const prev = i > 0 ? items[i - 1] : null;
+      const pc = prev ? ((prev.lastElementChild as HTMLElement) ?? prev) : null;
+      const above = pc ? docY(pc) + pc.offsetHeight : docY(items[i]);
+      return Math.round((above + docY(card)) / 2);
+    };
     items.forEach((item, i) => {
-      const top = docY(item);
       const kind = item.dataset.kind;
       if (kind === 'prism') {
         // a category: the beam runs down the middle into a prism that grows to full size as you reach it
-        if (cur !== X0) hop(top + 4, X0);
+        if (cur !== X0) hop(gapMid(i), X0);
         const space = item.querySelector<HTMLElement>('.pw-pzspace')!;
         const py = docY(space) + R + 16;
         addPath([cur, py - R * 0.4]);
@@ -623,21 +641,33 @@ void main(){
         zooms.push({ mg, sp, py, rays, R0: mob ? 18 : 26 });
       } else if (kind === 'split') {
         // two jobs at once: a half-silvered splitter sends half the light across, both streams run on side by side
-        const hy = top + 6, nx = cur === laneL ? laneR : laneL, dir = nx < cur ? 1 : -1;
+        const hy = gapMid(i), nx = cur === laneL ? laneR : laneL, dir = nx < cur ? 1 : -1;
         addPath([cur, hy]);
         const L0 = cum[cum.length - 1];
         addSplitter(cur, hy, dir, col).userData.len = L0;
-        const endY = docY(world) + world.offsetHeight - 60;
         const h = seg(P(cur, hy), P(nx, hy), col, bw, 1, 0);
         Object.assign(h.userData, { s: L0, l: 140 });
         down.push(h);
         addMirror(nx, hy, dir, col).userData.len = L0 + 60;
-        const v = seg(P(nx, hy), P(nx, endY), col, bw, 1, 0);
-        Object.assign(v.userData, { s: L0 + 60, l: Math.max(1, endY - hy - 60) });
+        // the second stream runs down its edge and turns in to meet the button at the end, like the first
+        const vl = Math.max(1, end.y - hy - 60);
+        const v = seg(P(nx, hy), P(nx, end.y), col, bw, 1, 0);
+        Object.assign(v.userData, { s: L0 + 60, l: vl });
         down.push(v);
-      } else if (i > 0) hop(top + 6, cur === laneL ? laneR : laneL);
+        const ex = end.side(nx), edir = ex < nx ? 1 : -1;
+        addMirror(nx, end.y, edir, col).userData.len = L0 + 60 + vl;
+        const e2 = seg(P(nx, end.y), P(ex, end.y), col, bw, 1, 0);
+        Object.assign(e2.userData, { s: L0 + 60 + vl, l: Math.max(1, Math.abs(ex - nx)) });
+        down.push(e2);
+      } else if (i > 0) hop(gapMid(i), cur === laneL ? laneR : laneL);
     });
-    addPath([cur, docY(world) + world.offsetHeight - 60]);
+    // the light ends by turning in from its edge to run into the side of the "Back to the prism" button
+    addPath([cur, end.y]);
+    if (end.btn) {
+      const ex = end.side(cur);
+      addMirror(cur, end.y, ex < cur ? 1 : -1, col).userData.len = cum[cum.length - 1];
+      addPath([ex, end.y]);
+    }
     for (let i = 3; i < path.length; i++) {
       const a = path[i - 1], b = path[i];
       const m = seg(P(a[0], a[1]), P(b[0], b[1]), col, bw, 1, 0);
@@ -958,7 +988,23 @@ void main(){
 
   // relayout on real size changes; ignore the small height changes of a phone's address bar
   let rt = 0, lastW = W, lastH = H;
+  // the canvas always fills the window, so its picture must match the window's height at once,
+  // or everything drawn is stretched and the beams drift off the mirrors and cards
+  const fit = () => {
+    if (innerHeight === H) return;
+    H = innerHeight;
+    renderer.setSize(W, H, false);
+    composer.setSize(W, H);
+    cam.aspect = W / H;
+    const dist = H / 2 / Math.tan((cam.fov * PI) / 360);
+    cam.position.z = dist;
+    cam.near = dist / 10;
+    cam.far = dist * 4;
+    cam.updateProjectionMatrix();
+    back.scale.set(W * 3, H * 3, 1);
+  };
   const onResize = () => {
+    if (innerWidth === W) fit();
     clearTimeout(rt);
     rt = window.setTimeout(() => {
       if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 150) return;

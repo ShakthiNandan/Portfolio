@@ -58,8 +58,10 @@ html.pw-mode, html.pw-mode body {
 }
 .pw-top > * { pointer-events: auto; }
 /* once the page moves, a soft dark fade behind the buttons, so text passing under them fades out instead of being cut */
-.pw-top.pw-scrolled { background: linear-gradient(to bottom, rgba(6, 6, 9, .9) 0, rgba(6, 6, 9, .72) 55%, rgba(6, 6, 9, 0) 100%); }
-.pw-lab .pw-top.pw-scrolled { background: linear-gradient(to bottom, rgba(20, 20, 22, .82) 0, rgba(20, 20, 22, .6) 55%, rgba(20, 20, 22, 0) 100%); }
+.pw-top { transition: background .3s, padding .3s, border-color .3s; border-bottom: 1px solid transparent; }
+/* once the page moves, the buttons sit on a frosted glass bar, so text passing under it is clearly behind a bar */
+.pw-top.pw-scrolled { padding-bottom: 12px; background: rgba(8, 8, 12, .72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom-color: rgba(255, 255, 255, .08); }
+.pw-lab .pw-top.pw-scrolled { background: rgba(26, 26, 28, .74); }
 
 /* opening screen */
 .pw-hero { position: relative; height: 100vh; min-height: 620px; }
@@ -207,6 +209,7 @@ html.pw-mode, html.pw-mode body {
   .pw-tags { display: none; }
   .pw-tune { left: 8px; right: 8px; width: auto; }
   .pw-top { padding: 10px 10px 22px; gap: 6px; }
+  .pw-top.pw-scrolled { padding-bottom: 10px; }
   .pw-hint { font-size: 15px; }
   .pw-top .pw-btn, .pw-root .pw-pwr { min-height: 36px; padding: 7px 12px; font-size: 13px; }
   .pw-root .pw-pwr { min-width: 0; }
