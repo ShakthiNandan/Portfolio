@@ -218,11 +218,18 @@ html.pw-mode, html.pw-mode body {
 .pw-sidebtn span { font: 700 26px/1 var(--display); }
 .pw-sidebtn b { font-size: 12px; color: var(--nc); text-shadow: 0 0 10px var(--nc); writing-mode: vertical-rl; letter-spacing: .08em; }
 .pw-root .pw-sidebtn:hover { transform: translateY(-50%) scale(1.06); box-shadow: 0 0 36px color-mix(in srgb, var(--nc) 55%, transparent); }
-@media (max-width: 700px) {
-  .pw-root .pw-sidebtn { padding: 10px 3px; gap: 4px; border-radius: 14px; opacity: .92; }
-  .pw-sidebtn span { font-size: 18px; }
-  .pw-sidebtn b { font-size: 11px; letter-spacing: .04em; }
-  .pw-sideL { left: 1px; } .pw-sideR { right: 1px; }
+.pw-sideL { left: 10px; } .pw-sideR { right: 10px; }
+/* phones have no room at the edges: the arrows become two small pills at the bottom, which slide away with the top bar while you read */
+@media (max-width: 699px) {
+  .pw-root .pw-sidebtn {
+    top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); transform: none; flex-direction: row; gap: 8px;
+    padding: 0 14px; height: 40px; border-radius: 999px; transition: transform .25s ease, opacity .25s;
+  }
+  .pw-root .pw-sidebtn:hover { transform: none; }
+  .pw-sidebtn span { font-size: 17px; }
+  .pw-sidebtn b { writing-mode: horizontal-tb; font-size: 13px; letter-spacing: 0; }
+  .pw-sideL { left: 12px; } .pw-sideR { right: 12px; }
+  .pw-side.pw-away .pw-sidebtn { transform: translateY(calc(100% + 30px)); opacity: 0; pointer-events: none; }
 }
 /* in the lab, text that sits straight on the wall is dark, so it reads against the plaster */
 .pw-lab .pw-cue { color: rgba(18, 18, 22, .78); }
@@ -321,3 +328,18 @@ html.pw-mode, html.pw-mode body {
   .pw-nav, .pw-sw, .pw-sw::after { transition: none; }
   .pw-sheet { animation: none; }
 }
+
+/* end of a path: the light runs into this button */
+.pw-pathend { text-align: center; padding-top: 10vh; }
+.pw-root .pw-endbtn {
+  display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 26px; border-radius: 999px; cursor: pointer;
+  font: 500 16px/1 var(--text); color: var(--ink); border: 1px solid color-mix(in srgb, var(--nc) 45%, transparent);
+  background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--nc) 28%, transparent); transition: transform .25s, box-shadow .25s;
+}
+.pw-root .pw-endbtn span:first-child { color: var(--body); }
+.pw-root .pw-endbtn b { color: var(--nc); font-weight: 600; text-shadow: 0 0 10px var(--nc); }
+.pw-root .pw-endbtn:hover { transform: translateY(-2px); box-shadow: 0 0 40px color-mix(in srgb, var(--nc) 50%, transparent); }
+.pw-pathend p { margin: 12px 0 0; color: var(--dim); font-size: 13px; }
+.pw-lab .pw-pathend p { color: rgba(18, 18, 22, .7); }
+@media (prefers-reduced-motion: reduce) { .pw-root .pw-endbtn, .pw-root .pw-sidebtn { transition: none; } }

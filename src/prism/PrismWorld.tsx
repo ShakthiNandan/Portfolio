@@ -366,6 +366,7 @@ export default function PrismWorld({ onLegacy }: Props) {
       bar.classList.toggle('pw-scrolled', y > 24);
       if (window.innerWidth < 700 && Math.abs(dy) > 6) bar.classList.toggle('pw-away', dy > 0 && y > 160 && !bar.classList.contains('pw-open'));
       if (y <= 160) bar.classList.remove('pw-away');
+      sideNav.current?.classList.toggle('pw-away', bar.classList.contains('pw-away'));
       if (Math.abs(dy) > 6) lastY = y;
       const ps = prismSection.current;
       const inPath = !!ps && y > ps.offsetTop + ps.offsetHeight * 0.6;
@@ -545,6 +546,15 @@ export default function PrismWorld({ onLegacy }: Props) {
           {ray.items.map((it) => (
             <ItemView key={it.title} item={it} sel={sel} />
           ))}
+          {/* the end of the path: the light runs into this button */}
+          <div className="pw-pathend">
+            <button type="button" className="pw-endbtn" style={{ ['--nc' as string]: next.color }} onClick={() => backToPrism(1)}>
+              <span>Next path</span>
+              <b>{next.name}</b>
+              <span aria-hidden="true">→</span>
+            </button>
+            <p>or keep scrolling</p>
+          </div>
         </section>
 
         <footer className="pw-foot">

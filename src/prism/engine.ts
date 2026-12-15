@@ -413,11 +413,11 @@ void main(){
     W = innerWidth;
     H = innerHeight;
     const mob = W < 700;
-    laneL = mob ? 16 : Math.max(30, Math.round(W * 0.045));
+    laneL = mob ? 16 : Math.max(76, Math.round(W * 0.05)); // clear of the side arrows
     laneR = W - laneL;
     const r = document.documentElement.style;
     r.setProperty('--laneL', laneL + 'px');
-    r.setProperty('--gutter', (mob ? 14 : 70) + 'px');
+    r.setProperty('--gutter', (mob ? 14 : W < 1000 ? 36 : 64) + 'px');
     R = Math.round((mob ? Math.min(W * 0.4, H * 0.27) : Math.min(W * 0.27, H * 0.36, 400)) * S.prismSize);
     cx = W / 2;
     beamX = Math.round(cx - R * S.entry);
@@ -585,7 +585,7 @@ void main(){
       addMirror(nx, y, dir, col).userData.len = cum[cum.length - 1];
       cur = nx;
     };
-    const endBtn = document.querySelector<HTMLElement>('.pw-nextbtn');
+    const endBtn = document.querySelector<HTMLElement>('.pw-endbtn');
     const end = {
       btn: endBtn,
       y: endBtn ? docY(endBtn) + endBtn.offsetHeight / 2 : docY(world) + world.offsetHeight - 60,
@@ -661,7 +661,7 @@ void main(){
         down.push(e2);
       } else if (i > 0) hop(gapMid(i), cur === laneL ? laneR : laneL);
     });
-    // the light ends by turning in from its edge to run into the side of the "Back to the prism" button
+    // the light ends by turning in from its edge to run into the side of the "Next path" button
     addPath([cur, end.y]);
     if (end.btn) {
       const ex = end.side(cur);
