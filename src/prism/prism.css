@@ -247,3 +247,13 @@ html.pw-mode, html.pw-mode body {
 @media (max-width: 700px) { .pw-top .pw-wide { display: none; } }
 /* long words wrap instead of running out of their card */
 .pw-root h1, .pw-root h2, .pw-root h3, .pw-root h4, .pw-pane b, .pw-pane p, .pw-text { overflow-wrap: break-word; hyphens: auto; }
+
+/* phones: short button labels, and the bar slides away while scrolling down so it never sits on the text */
+.pw-short { display: none; }
+@media (max-width: 700px) {
+  .pw-long { display: none; }
+  .pw-short { display: inline; }
+  .pw-top { transition: background .3s, padding .3s, border-color .3s, transform .25s ease; }
+  .pw-top.pw-away { transform: translateY(-110%); }
+}
+@media (prefers-reduced-motion: reduce) { .pw-top { transition: none; } }
