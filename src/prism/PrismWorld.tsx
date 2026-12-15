@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import './prism.css';
 import { RAYS, type Action, type Item, type Pane } from './content';
 import { createPrismEngine, webglAvailable, type PrismEngine, type SceneKind } from './engine';
+import TopNav from './TopNav';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, TUNE_GROUPS, type PrismSettings } from './settings';
 
 const InlineModel = lazy(() => import('./InlineModel'));
@@ -292,6 +293,13 @@ export default function PrismWorld({ onLegacy }: Props) {
     window.setTimeout(go, 1400);
   };
 
+  // a section in the top bar: point the prism at it, then go to its path
+  const goToSection = (k: number) => {
+    setSel(k);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => world.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
+  };
+
   useEffect(() => {
     document.documentElement.classList.add('pw-mode');
     const prevTitle = document.title;
@@ -346,7 +354,7 @@ export default function PrismWorld({ onLegacy }: Props) {
     engine.current?.setScene(sceneKind);
   }, [sceneKind]);
 
-  const topBar = useRef<HTMLDivElement>(null);
+  const topBar = useRef<HTMLElement>(null);
   const sideNav = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // on phones the bar slides away while you scroll down to read, and comes back as soon as you scroll up
@@ -356,7 +364,7 @@ export default function PrismWorld({ onLegacy }: Props) {
       if (!bar) return;
       const y = window.scrollY, dy = y - lastY;
       bar.classList.toggle('pw-scrolled', y > 24);
-      if (window.innerWidth < 700 && Math.abs(dy) > 6) bar.classList.toggle('pw-away', dy > 0 && y > 160);
+      if (window.innerWidth < 700 && Math.abs(dy) > 6) bar.classList.toggle('pw-away', dy > 0 && y > 160 && !bar.classList.contains('pw-open'));
       if (y <= 160) bar.classList.remove('pw-away');
       if (Math.abs(dy) > 6) lastY = y;
       const ps = prismSection.current;
@@ -458,34 +466,19 @@ export default function PrismWorld({ onLegacy }: Props) {
   return (
     <div className={`pw-root${sceneKind === 'lab' ? ' pw-lab' : ''}`} style={{ ['--c' as string]: ray.color }}>
       <canvas ref={canvas} className="pw-gl" aria-hidden="true" />
-      <div className="pw-top" ref={topBar}>
-        {gl && (
-          <button type="button" className="pw-btn pw-pwr" aria-pressed={on} onClick={() => setOn((v) => !v)}>
-            {on ? 'Laser on' : 'Laser off'}
-          </button>
-        )}
-        {tuneMode && (
-          <button type="button" className="pw-btn" aria-expanded={tuneOpen} onClick={() => setTuneOpen((v) => !v)}>
-            Tune
-          </button>
-        )}
-        {gl && (
-          <button
-            type="button"
-            className="pw-btn"
-            aria-pressed={sceneKind === 'lab'}
-            onClick={() => setSceneKind((k) => (k === 'lab' ? 'space' : 'lab'))}
-          >
-            {sceneKind === 'lab' ? 'Space' : 'Lab'}<span className="pw-long"> view</span>
-          </button>
-        )}
-        <a className="pw-btn pw-wide" href="/resume.pdf" download="Shakthi_Nandan_Resume.pdf">
-          Resume
-        </a>
-        <button type="button" className="pw-btn" onClick={onLegacy}>
-          <span className="pw-long">Switch to legacy</span><span className="pw-short">Legacy</span>
-        </button>
-      </div>
+      <TopNav
+        ref={topBar}
+        sel={sel}
+        onSection={goToSection}
+        onTop={() => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+        gl={gl}
+        laserOn={on}
+        onLaser={() => setOn((v) => !v)}
+        scene={sceneKind}
+        onScene={setSceneKind}
+        onLegacy={onLegacy}
+        tune={tuneMode ? { open: tuneOpen, toggle: () => setTuneOpen((v) => !v) } : undefined}
+      />
       {tuneMode && tuneOpen && <TunePanel settings={settings} onChange={changeSettings} />}
 
       <main className="pw-doc">
