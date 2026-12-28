@@ -68,9 +68,9 @@ const TopNav = forwardRef<HTMLElement, Props>(function TopNav(p, ref) {
   const segment = (cls: string) =>
     p.gl && (
       <div className={`pw-seg ${cls}`} role="group" aria-label="Background">
-        {(['space', 'lab'] as SceneKind[]).map((s) => (
+        {(['space', 'lab', 'forest'] as SceneKind[]).map((s) => (
           <button key={s} type="button" aria-pressed={p.scene === s} onClick={() => p.onScene(s)}>
-            {s === 'space' ? 'Space' : 'Lab'}
+            {s === 'space' ? 'Space' : s === 'lab' ? 'Lab' : 'Dusk'}
           </button>
         ))}
       </div>

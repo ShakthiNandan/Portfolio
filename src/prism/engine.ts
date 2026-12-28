@@ -7,6 +7,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { PrismSettings } from './settings';
+import { createLandscape, type Landscape } from './landscape';
 
 export interface EngineElements {
   canvas: HTMLCanvasElement;
@@ -23,11 +24,11 @@ export interface EngineOptions {
   settings: PrismSettings;
   /** a colour label under the prism was clicked */
   onPick: (index: number) => void;
-  /** space: dark starfield; lab: a dimly lit lab with the laser and prism on a table */
+  /** space: dark starfield; lab: a dimly lit lab with the laser and prism on a table; forest: a valley at golden hour */
   scene?: SceneKind;
 }
 
-export type SceneKind = 'space' | 'lab';
+export type SceneKind = 'space' | 'lab' | 'forest';
 
 export interface PrismEngine {
   setPower(on: boolean): void;
@@ -431,6 +432,7 @@ void main(){
     ps.style.height = Math.round(cy + R * 0.5 + H * S.fanLength + (mob ? 140 : 180) - top) + 'px';
     renderer.setSize(W, H, false);
     composer.setSize(W, H);
+    land?.resize(W, H);
     applyLive();
     cam.aspect = W / H;
     const dist = H / 2 / Math.tan((cam.fov * PI) / 360);
@@ -771,12 +773,32 @@ void main(){
     return cum[cum.length - 1];
   }
 
+  // the golden hour valley is built the first time it is chosen, and kept while the page is open
+  let land: Landscape | null = null;
+  let landDim = 0;
+  const bgColor = scene.background as THREE.Color;
+  function ensureLand(): boolean {
+    if (land) return true;
+    try {
+      land = createLandscape(renderer);
+      land.resize(W, H);
+      return true;
+    } catch (err) {
+      console.error('The golden hour scene could not start; staying in space', err);
+      sceneKind = 'space';
+      return false;
+    }
+  }
   function applyScene() {
+    if (sceneKind === 'forest' && !ensureLand()) return applyScene();
+    const forest = sceneKind === 'forest';
+    back.visible = !forest;
+    if (!forest) scene.background = bgColor;
     const lab = sceneKind === 'lab';
     back.material = lab ? labMat : starMat;
     dustMat.color.set('#8f8ab8');
     // no floating specks in the lab: against a wall they read as stars
-    dust.visible = !lab;
+    dust.visible = !lab && !forest;
     if (lab) roomL = on ? 0.4 : 0.72;
     else applyLive();
   }
@@ -943,7 +965,7 @@ void main(){
     const lit = litOn && fill > cum[1] && tail < exitLen ? g : 0;
     pCore.userData.v = (pCore.userData.v || 0) + (lit - (pCore.userData.v || 0)) * Math.min(1, dt * 2.5);
     pCore.position.copy(P(cx - R * 0.12, cy + R * 0.05, 10));
-    const labDim = sceneKind === 'lab' ? 0.45 : 1;
+    const labDim = sceneKind === 'lab' ? 0.45 : sceneKind === 'forest' ? 0.75 : 1;
     pCore.scale.setScalar(R * 0.9 * pCore.userData.v * Math.min(1, S.prismGlow * 1.5) * labDim);
     (pCore.material as THREE.SpriteMaterial).opacity = 0.12 * S.prismGlow;
     prismLight.position.copy(P(cx, cy, R * 0.9));
@@ -983,6 +1005,14 @@ void main(){
       bloom.threshold = Math.max(S.bloomThreshold, roomL * 1.05 + 0.18);
       bloom.strength = S.bloom * (mob ? 0.8 : 1) * 0.5;
     }
+    if (sceneKind === 'forest' && land) {
+      // the valley draws itself into a picture, and that picture becomes this scene's background
+      landDim += ((on ? 0.32 : 0) - landDim) * Math.min(1, dt * 2);
+      const span = Math.max(1, document.documentElement.scrollHeight - H);
+      scene.background = land.render(Math.min(1, sy / span), dt, landDim);
+      bloom.threshold = Math.max(S.bloomThreshold, 0.97);
+      bloom.strength = S.bloom * (mob ? 0.8 : 1) * 0.7;
+    }
     composer.render();
   }
 
@@ -995,6 +1025,7 @@ void main(){
     H = innerHeight;
     renderer.setSize(W, H, false);
     composer.setSize(W, H);
+    land?.resize(W, H);
     cam.aspect = W / H;
     const dist = H / 2 / Math.tan((cam.fov * PI) / 360);
     cam.position.z = dist;
@@ -1072,6 +1103,7 @@ void main(){
       [up, inner, fans, down, subs, mirrors, minis].forEach(clear);
       el.labels.innerHTML = '';
       composer.dispose();
+      land?.dispose();
       labMat.dispose();
       starMat.dispose();
       backTex.dispose();

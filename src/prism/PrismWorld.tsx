@@ -13,10 +13,12 @@ interface Props {
 
 const COLORS = RAYS.map((r) => ({ name: r.name, color: r.color }));
 const START = 0; // the prism starts pointed at About
-// the site always opens in space; the lab is only behind its button, or ?lab for a direct link
+// the site always opens in space; the lab and the golden hour valley are behind their buttons,
+// or ?lab and ?dusk for a direct link
 function initialScene(): SceneKind {
   if (typeof location === 'undefined') return 'space';
-  return new URLSearchParams(location.search).has('lab') ? 'lab' : 'space';
+  const q = new URLSearchParams(location.search);
+  return q.has('lab') ? 'lab' : q.has('dusk') ? 'forest' : 'space';
 }
 
 function PaneCard({ pane, color }: { pane: Pane; color: string }) {
@@ -465,7 +467,7 @@ export default function PrismWorld({ onLegacy }: Props) {
   };
 
   return (
-    <div className={`pw-root${sceneKind === 'lab' ? ' pw-lab' : ''}`} style={{ ['--c' as string]: ray.color }}>
+    <div className={`pw-root${sceneKind === 'lab' ? ' pw-lab' : sceneKind === 'forest' ? ' pw-dusk' : ''}`} style={{ ['--c' as string]: ray.color }}>
       <canvas ref={canvas} className="pw-gl" aria-hidden="true" />
       <TopNav
         ref={topBar}

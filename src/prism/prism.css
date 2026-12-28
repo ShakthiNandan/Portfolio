@@ -343,3 +343,11 @@ html.pw-mode, html.pw-mode body {
 .pw-pathend p { margin: 12px 0 0; color: var(--dim); font-size: 13px; }
 .pw-lab .pw-pathend p { color: rgba(18, 18, 22, .7); }
 @media (prefers-reduced-motion: reduce) { .pw-root .pw-endbtn, .pw-root .pw-sidebtn { transition: none; } }
+
+/* golden hour: the valley behind is brighter than space, so the glass is a touch deeper and warmer */
+.pw-dusk { --glass: rgba(20, 14, 14, .62); --hair: rgba(255, 220, 190, .14); }
+.pw-dusk .pw-nav { background: linear-gradient(rgba(12, 8, 10, .55), rgba(12, 8, 10, 0)); }
+.pw-dusk .pw-nav.pw-scrolled, .pw-dusk .pw-nav.pw-open { background: rgba(16, 12, 14, .76); }
+/* titles that sit straight on the valley get a soft shadow so they stay readable over the bright lake */
+.pw-dusk .pw-doc { text-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 2px 24px rgba(0, 0, 0, .55); }
+.pw-dusk .pw-card, .pw-dusk .pw-pane, .pw-dusk button, .pw-dusk .pw-btn { text-shadow: none; }
