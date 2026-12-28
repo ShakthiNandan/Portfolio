@@ -14,11 +14,12 @@ interface Props {
 const COLORS = RAYS.map((r) => ({ name: r.name, color: r.color }));
 const START = 0; // the prism starts pointed at About
 // the site always opens in space; the lab and the golden hour valley are behind their buttons,
-// or ?lab and ?dusk for a direct link
+// or ?lab and ?dusk (also #lab and #dusk) for a direct link
 function initialScene(): SceneKind {
   if (typeof location === 'undefined') return 'space';
   const q = new URLSearchParams(location.search);
-  return q.has('lab') ? 'lab' : q.has('dusk') ? 'forest' : 'space';
+  const h = location.hash;
+  return q.has('lab') || h === '#lab' ? 'lab' : q.has('dusk') || h === '#dusk' ? 'forest' : 'space';
 }
 
 function PaneCard({ pane, color }: { pane: Pane; color: string }) {
